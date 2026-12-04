@@ -1,11 +1,24 @@
 import React, { useState } from 'react';
+import harmoniaLogo from '../../images/harmonia-logo-teak.png';
 
 const menuItems = [
-  { label: 'Mua tàu', href: '#ownership' },
-  { label: 'Harmonia 38', href: '#collection' },
-  { label: 'Thuê tàu', href: '#charter', homeHref: '/#charter' },
-  { label: 'Nội thất', href: '#interior', homeHref: '/#interior' }
+  { label: 'Mua du thuyền', href: '#ownership', homeHref: '/#ownership' },
+  { label: 'Thuê du thuyền', href: '#charter', homeHref: '/#charter' },
+  { label: 'Đăng ký hội viên', href: '#booking', homeHref: '/#booking' },
+  { label: 'Đặt lịch', href: '#booking', homeHref: '/#booking' }
 ];
+
+function CartIcon() {
+  return (
+    <span
+      role="img"
+      aria-label="Giỏ hàng"
+      className="site-header-cart-icon inline-flex h-10 w-10 items-center justify-center text-current hover:text-champagne transition-colors duration-state-change ease-state-change"
+    >
+      <span aria-hidden="true" className="material-symbols-outlined text-2xl">shopping_cart</span>
+    </span>
+  );
+}
 
 function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,12 +40,16 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
         <a
           ref={logoRef}
           href={isHome ? '#hero' : '/'}
-          className="font-display text-headline-md uppercase tracking-widest shrink-0"
+          className="shrink-0"
         >
-          <span data-design-text-token="headline-md">HARMONIA</span>
+          <img
+            src={harmoniaLogo}
+            alt="Harmonia"
+            className={`site-header-logo${isHome && !scrolled ? ' site-header-logo--light' : ''}`}
+          />
         </a>
 
-        <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-2xl">
+        <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-2xl">
           {menuItems.map((item) => (
             <a
               key={item.label}
@@ -42,32 +59,27 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
               <span data-design-text-token="label-lg">{item.label}</span>
             </a>
           ))}
-          <a
-            href="#booking"
-            data-component-id="button-primary"
-            data-component-type="button"
-            data-component-variant="primary"
-            className="inline-flex items-center justify-center bg-teak text-on-teak px-xl py-sm uppercase font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-champagne hover:text-on-champagne focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne"
-          >
-            <span data-design-text-token="label-lg">Đặt lịch</span>
-          </a>
+          <CartIcon />
         </nav>
 
-        <button
-          data-component-id="button-icon"
-          data-component-type="button"
-          data-component-variant="icon"
-          type="button"
-          aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-          className="md:hidden inline-flex items-center justify-center w-10 h-10 transition-colors duration-state-change ease-state-change"
-        >
-          <span className="material-symbols-outlined">{menuOpen ? 'close' : 'menu'}</span>
-        </button>
+        <div className="lg:hidden flex items-center gap-md">
+          <CartIcon />
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="inline-flex items-center justify-center w-10 h-10 transition-colors duration-state-change ease-state-change"
+          >
+            <span className="material-symbols-outlined">{menuOpen ? 'close' : 'menu'}</span>
+          </button>
+        </div>
       </div>
 
-      <div className={`${menuOpen ? '' : 'hidden'} md:hidden bg-cream-ground text-on-cream-ground border-b border-outline-hairline px-lg py-xl`}>
+      <div className={`${menuOpen ? '' : 'hidden'} lg:hidden bg-cream-ground text-on-cream-ground border-b border-outline-hairline px-lg py-xl`}>
         <div className="flex flex-col gap-lg">
           {menuItems.map((item) => (
             <a
@@ -79,13 +91,6 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
               <span data-design-text-token="label-lg">{item.label}</span>
             </a>
           ))}
-          <a
-            onClick={() => setMenuOpen(false)}
-            href="#booking"
-            className="inline-flex items-center justify-center bg-teak text-on-teak px-xl py-md uppercase font-label text-label-lg"
-          >
-            <span data-design-text-token="label-lg">Đặt lịch</span>
-          </a>
         </div>
       </div>
     </header>

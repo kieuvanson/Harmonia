@@ -3,6 +3,7 @@ import cruiseAngle from '../images/cruise-angle.jpg';
 import cruiseDeck from '../images/cruise-deck.jpg';
 import cruiseProfile from '../images/cruise-profile.jpg';
 import cruiseSide from '../images/cruise-side.jpg';
+import harmoniaLogo from '../images/harmonia-logo-teak.png';
 import SiteHeader from './components/SiteHeader.jsx';
 
 const specifications = [
@@ -208,6 +209,8 @@ function HomePage() {
     const originalVisibility = logo.style.visibility;
     const panels = [];
     const panelAnimations = [];
+    const logoImage = logo.querySelector('img');
+    const imageReady = logoImage?.decode?.() ?? Promise.resolve();
 
     function removeIntro() {
       if (logoWasHidden) {
@@ -224,8 +227,6 @@ function HomePage() {
       if (cancelled || !logo.isConnected) return;
 
       const rect = logo.getBoundingClientRect();
-      const style = window.getComputedStyle(logo);
-      const introColor = '#FAF7F2';
       const scale = Math.min(3.2, (window.innerWidth * 0.82) / rect.width);
       const startScale = scale * 0.35;
       const startOffsetX = window.innerWidth / 2 - rect.left - (rect.width * startScale) / 2;
@@ -266,14 +267,6 @@ function HomePage() {
         height: `${rect.height}px`,
         display: 'inline-block',
         zIndex: '71',
-        color: introColor,
-        fontFamily: style.fontFamily,
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        letterSpacing: style.letterSpacing,
-        lineHeight: style.lineHeight,
-        textTransform: style.textTransform,
-        whiteSpace: 'nowrap',
         pointerEvents: 'none',
         transformOrigin: 'top left'
       });
@@ -283,11 +276,11 @@ function HomePage() {
 
       logoAnimation = introLogo.animate(
         [
-          { transform: startTransform, opacity: 0, color: introColor, offset: 0 },
-          { transform: startTransform, opacity: 1, color: introColor, offset: 0.1, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
-          { transform: peakTransform, opacity: 1, color: introColor, offset: 0.45, easing: 'linear' },
-          { transform: peakTransform, opacity: 1, color: introColor, offset: returnStart, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
-          { transform: 'translate(0, 0) scale(1)', opacity: 1, color: introColor, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' }
+          { transform: startTransform, opacity: 0, filter: 'brightness(1.25) drop-shadow(0 0 16px rgba(197, 168, 128, 0.7))', offset: 0 },
+          { transform: startTransform, opacity: 1, filter: 'brightness(1.25) drop-shadow(0 0 16px rgba(197, 168, 128, 0.7))', offset: 0.1, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
+          { transform: peakTransform, opacity: 1, filter: 'brightness(1.15) drop-shadow(0 0 12px rgba(197, 168, 128, 0.55))', offset: 0.45, easing: 'linear' },
+          { transform: peakTransform, opacity: 1, filter: 'brightness(1.08) drop-shadow(0 0 7px rgba(197, 168, 128, 0.3))', offset: returnStart, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
+          { transform: 'translate(0, 0) scale(1)', opacity: 1, filter: 'brightness(1) drop-shadow(0 0 0 rgba(197, 168, 128, 0))', easing: 'cubic-bezier(0.42, 0, 0.58, 1)' }
         ],
         { duration, easing: 'linear', fill: 'forwards' }
       );
@@ -315,7 +308,7 @@ function HomePage() {
 
     animationFrame = window.requestAnimationFrame(() => {
       const fontsReady = document.fonts?.ready ?? Promise.resolve();
-      fontsReady.then(() => {
+      Promise.all([fontsReady, imageReady]).then(() => {
         if (cancelled) return;
         animationFrame = window.requestAnimationFrame(startIntro);
       });
@@ -610,7 +603,7 @@ function HomePage() {
           <footer className="bg-cream-ground text-on-cream-ground border-t border-outline-hairline py-6 lg:py-8">
             <div className="max-w-7xl mx-auto px-lg lg:px-3xl grid grid-cols-1 md:grid-cols-4 gap-2xl">
               <div data-reveal className="flex flex-col gap-sm">
-                <span data-design-text-token="headline-md" className="font-display text-headline-md uppercase tracking-widest text-on-cream-ground">HARMONIA</span>
+                <img src={harmoniaLogo} alt="Harmonia" className="site-footer-logo" />
                 <p data-design-text-token="body-md" className="font-body text-body-md text-on-cream-ground">Công ty TNHH Hương Anh Cruises</p>
                 <p data-design-text-token="body-md" className="font-body text-body-md text-sand-text">Tổ 10B, khu 4A, phường Bãi Cháy, tỉnh Quảng Ninh</p>
               </div>
