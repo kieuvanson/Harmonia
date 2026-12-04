@@ -73,7 +73,6 @@ function HomePage() {
   const progressRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const isMobileVariant = window.location.pathname === '/harmonia_cruise_mobile';
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -353,7 +352,7 @@ function HomePage() {
         <SiteHeader isHome logoRef={logoRef} scrolled={scrolled} />
 
         <main className="flex-1">
-          <section id="hero" className={`home-scroll-section relative ${isMobileVariant ? 'min-h-[884px]' : 'min-h-[1024px]'} flex items-end justify-center overflow-hidden bg-scrim-dark`}>
+          <section id="hero" className="home-scroll-section relative flex items-end justify-center overflow-hidden bg-scrim-dark">
             <img
               src={cruiseSide}
               alt="Du thuyền Harmonia màu trắng đang chạy giữa vịnh đá vôi Hạ Long ban ngày"
