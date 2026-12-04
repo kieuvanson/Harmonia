@@ -1,11 +1,9 @@
-import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import cruiseAngle from '../images/cruise-angle.jpg';
 import cruiseDeck from '../images/cruise-deck.jpg';
 import cruiseProfile from '../images/cruise-profile.jpg';
 import cruiseSide from '../images/cruise-side.jpg';
 import SiteHeader from './components/SiteHeader.jsx';
-
-const LegacyPage = lazy(() => import('./pages/LegacyPage.jsx'));
 
 const specifications = [
   ['Chiều dài', '38.5 m'],
@@ -630,22 +628,6 @@ function HomePage() {
 }
 
 function App() {
-  const path = decodeURIComponent(window.location.pathname).replace(/\/+$/, '') || '/';
-
-  if (path === '/harmonia_cruise_mua_t_u' || path === '/harmonia_cruise_mua_t_u_mobile') {
-    return (
-      <Suspense fallback={null}>
-        <LegacyPage pageKind="purchase" mobileVariant={path.endsWith('_mobile')} />
-      </Suspense>
-    );
-  }
-  if (path === '/harmonia_38_chi_ti_t_du_thuy_n' || path === '/harmonia_38_chi_ti_t_mobile') {
-    return (
-      <Suspense fallback={null}>
-        <LegacyPage pageKind="detail" mobileVariant={path.endsWith('_mobile')} />
-      </Suspense>
-    );
-  }
   return <HomePage />;
 }
 

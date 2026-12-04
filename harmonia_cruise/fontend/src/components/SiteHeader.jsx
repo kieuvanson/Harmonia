@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 
 const menuItems = [
-  { label: 'Mua tàu', href: '/harmonia_cruise_mua_t_u#fleet' },
-  { label: 'Harmonia 38', href: '/harmonia_38_chi_ti_t_du_thuy_n' },
+  { label: 'Mua tàu', href: '#ownership' },
+  { label: 'Harmonia 38', href: '#collection' },
   { label: 'Thuê tàu', href: '#charter', homeHref: '/#charter' },
   { label: 'Nội thất', href: '#interior', homeHref: '/#interior' }
 ];
