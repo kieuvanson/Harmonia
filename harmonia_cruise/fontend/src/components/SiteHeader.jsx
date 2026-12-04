@@ -2,23 +2,12 @@ import React, { useState } from 'react';
 import harmoniaLogo from '../../images/harmonia-logo-teak.png';
 
 const menuItems = [
-  { label: 'Mua du thuyền', href: '#ownership', homeHref: '/#ownership' },
-  { label: 'Thuê du thuyền', href: '#charter', homeHref: '/#charter' },
-  { label: 'Đăng ký hội viên', href: '#booking', homeHref: '/#booking' },
-  { label: 'Đặt lịch', href: '#booking', homeHref: '/#booking' }
+  { label: 'Bộ sưu tập', href: '#collection', homeHref: '/#collection' },
+  { label: 'Hành trình', href: '#charter', homeHref: '/#charter' },
+  { label: 'Nội thất', href: '#interior', homeHref: '/#interior' },
+  { label: 'Harmonia Club', href: '#booking', homeHref: '/#booking' },
+  { label: 'Liên hệ riêng', href: '#booking', homeHref: '/#booking' }
 ];
-
-function CartIcon() {
-  return (
-    <span
-      role="img"
-      aria-label="Giỏ hàng"
-      className="site-header-cart-icon inline-flex h-10 w-10 items-center justify-center text-current hover:text-champagne transition-colors duration-state-change ease-state-change"
-    >
-      <span aria-hidden="true" className="material-symbols-outlined text-2xl">shopping_cart</span>
-    </span>
-  );
-}
 
 function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -49,7 +38,7 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
           />
         </a>
 
-        <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-2xl">
+        <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-lg xl:gap-2xl">
           {menuItems.map((item) => (
             <a
               key={item.label}
@@ -59,11 +48,9 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
               <span data-design-text-token="label-lg">{item.label}</span>
             </a>
           ))}
-          <CartIcon />
         </nav>
 
-        <div className="lg:hidden flex items-center gap-md">
-          <CartIcon />
+        <div className="lg:hidden flex items-center">
           <button
             data-component-id="button-icon"
             data-component-type="button"
