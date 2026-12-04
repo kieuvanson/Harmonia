@@ -200,105 +200,131 @@ function HomePage() {
     const logo = logoRef.current;
     if (!logo || !logo.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
-    const rect = logo.getBoundingClientRect();
-    const style = window.getComputedStyle(logo);
-    const introColor = '#FAF7F2';
-    const scale = Math.min(3.2, (window.innerWidth * 0.82) / rect.width);
-    const startScale = scale * 0.35;
-    const startOffsetX = window.innerWidth / 2 - rect.left - (rect.width * startScale) / 2;
-    const startOffsetY = window.innerHeight / 2 - rect.top - (rect.height * startScale) / 2;
-    const peakOffsetX = window.innerWidth / 2 - rect.left - (rect.width * scale) / 2;
-    const peakOffsetY = window.innerHeight / 2 - rect.top - (rect.height * scale) / 2;
-    const startTransform = `translate(${startOffsetX}px, ${startOffsetY}px) scale(${startScale})`;
-    const peakTransform = `translate(${peakOffsetX}px, ${peakOffsetY}px) scale(${scale})`;
-    const duration = 2000;
-    const returnStart = 0.54;
-    const introLogo = logo.cloneNode(true);
+    let cancelled = false;
+    let animationFrame = 0;
+    let logoAnimation;
+    let introLogo;
+    let logoWasHidden = false;
+    const originalVisibility = logo.style.visibility;
     const panels = [];
     const panelAnimations = [];
 
-    ['left', 'right'].forEach((side) => {
-      const panel = document.createElement('div');
-      panel.setAttribute('aria-hidden', 'true');
-      Object.assign(panel.style, {
-        position: 'fixed',
-        top: '0',
-        bottom: '0',
-        width: '50vw',
-        backgroundColor: '#090909',
-        zIndex: '70',
-        pointerEvents: 'none'
-      });
-      panel.style[side] = '0';
-      document.body.appendChild(panel);
-      panels.push({ element: panel, side });
-    });
-
-    introLogo.removeAttribute('href');
-    introLogo.setAttribute('aria-hidden', 'true');
-    introLogo.setAttribute('tabindex', '-1');
-    Object.assign(introLogo.style, {
-      position: 'fixed',
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`,
-      display: 'inline-block',
-      zIndex: '71',
-      color: introColor,
-      fontFamily: style.fontFamily,
-      fontSize: style.fontSize,
-      fontWeight: style.fontWeight,
-      letterSpacing: style.letterSpacing,
-      lineHeight: style.lineHeight,
-      textTransform: style.textTransform,
-      whiteSpace: 'nowrap',
-      pointerEvents: 'none',
-      transformOrigin: 'top left'
-    });
-    document.body.appendChild(introLogo);
-    logo.style.visibility = 'hidden';
-
-    const logoAnimation = introLogo.animate(
-      [
-        { transform: startTransform, opacity: 0, color: introColor, offset: 0 },
-        { transform: startTransform, opacity: 1, color: introColor, offset: 0.1, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
-        { transform: peakTransform, opacity: 1, color: introColor, offset: 0.45, easing: 'linear' },
-        { transform: peakTransform, opacity: 1, color: introColor, offset: returnStart, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
-        { transform: 'translate(0, 0) scale(1)', opacity: 1, color: introColor, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' }
-      ],
-      { duration, easing: 'linear', fill: 'forwards' }
-    );
-
-    panels.forEach(({ element, side }) => {
-      const direction = side === 'left' ? '-105%' : '105%';
-      const animation = element.animate(
-        [
-          { transform: 'translateX(0)', opacity: 1, offset: 0, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
-          { transform: `translateX(${direction})`, opacity: 1, offset: 0.7, easing: 'linear' },
-          { transform: `translateX(${direction})`, opacity: 0 }
-        ],
-        {
-          duration: duration * (1 - returnStart),
-          delay: duration * returnStart,
-          easing: 'linear',
-          fill: 'forwards'
-        }
-      );
-      panelAnimations.push(animation);
-    });
-
     function removeIntro() {
-      logo.style.visibility = '';
-      introLogo.remove();
+      if (logoWasHidden) {
+        logo.style.visibility = originalVisibility;
+        logoWasHidden = false;
+      }
+      introLogo?.remove();
+      introLogo = undefined;
       panels.forEach(({ element }) => element.remove());
+      panels.length = 0;
     }
 
-    logoAnimation.onfinish = () => {
-      removeIntro();
-    };
+    function startIntro() {
+      if (cancelled || !logo.isConnected) return;
+
+      const rect = logo.getBoundingClientRect();
+      const style = window.getComputedStyle(logo);
+      const introColor = '#FAF7F2';
+      const scale = Math.min(3.2, (window.innerWidth * 0.82) / rect.width);
+      const startScale = scale * 0.35;
+      const startOffsetX = window.innerWidth / 2 - rect.left - (rect.width * startScale) / 2;
+      const startOffsetY = window.innerHeight / 2 - rect.top - (rect.height * startScale) / 2;
+      const peakOffsetX = window.innerWidth / 2 - rect.left - (rect.width * scale) / 2;
+      const peakOffsetY = window.innerHeight / 2 - rect.top - (rect.height * scale) / 2;
+      const startTransform = `translate(${startOffsetX}px, ${startOffsetY}px) scale(${startScale})`;
+      const peakTransform = `translate(${peakOffsetX}px, ${peakOffsetY}px) scale(${scale})`;
+      const duration = 2000;
+      const returnStart = 0.54;
+      introLogo = logo.cloneNode(true);
+
+      ['left', 'right'].forEach((side) => {
+        const panel = document.createElement('div');
+        panel.setAttribute('aria-hidden', 'true');
+        Object.assign(panel.style, {
+          position: 'fixed',
+          top: '0',
+          bottom: '0',
+          width: '50vw',
+          backgroundColor: '#090909',
+          zIndex: '70',
+          pointerEvents: 'none'
+        });
+        panel.style[side] = '0';
+        document.body.appendChild(panel);
+        panels.push({ element: panel, side });
+      });
+
+      introLogo.removeAttribute('href');
+      introLogo.setAttribute('aria-hidden', 'true');
+      introLogo.setAttribute('tabindex', '-1');
+      Object.assign(introLogo.style, {
+        position: 'fixed',
+        left: `${rect.left}px`,
+        top: `${rect.top}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+        display: 'inline-block',
+        zIndex: '71',
+        color: introColor,
+        fontFamily: style.fontFamily,
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        letterSpacing: style.letterSpacing,
+        lineHeight: style.lineHeight,
+        textTransform: style.textTransform,
+        whiteSpace: 'nowrap',
+        pointerEvents: 'none',
+        transformOrigin: 'top left'
+      });
+      document.body.appendChild(introLogo);
+      logo.style.visibility = 'hidden';
+      logoWasHidden = true;
+
+      logoAnimation = introLogo.animate(
+        [
+          { transform: startTransform, opacity: 0, color: introColor, offset: 0 },
+          { transform: startTransform, opacity: 1, color: introColor, offset: 0.1, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
+          { transform: peakTransform, opacity: 1, color: introColor, offset: 0.45, easing: 'linear' },
+          { transform: peakTransform, opacity: 1, color: introColor, offset: returnStart, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
+          { transform: 'translate(0, 0) scale(1)', opacity: 1, color: introColor, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' }
+        ],
+        { duration, easing: 'linear', fill: 'forwards' }
+      );
+
+      panels.forEach(({ element, side }) => {
+        const direction = side === 'left' ? '-105%' : '105%';
+        const animation = element.animate(
+          [
+            { transform: 'translateX(0)', opacity: 1, offset: 0, easing: 'cubic-bezier(0.42, 0, 0.58, 1)' },
+            { transform: `translateX(${direction})`, opacity: 1, offset: 0.7, easing: 'linear' },
+            { transform: `translateX(${direction})`, opacity: 0 }
+          ],
+          {
+            duration: duration * (1 - returnStart),
+            delay: duration * returnStart,
+            easing: 'linear',
+            fill: 'forwards'
+          }
+        );
+        panelAnimations.push(animation);
+      });
+
+      logoAnimation.onfinish = removeIntro;
+    }
+
+    animationFrame = window.requestAnimationFrame(() => {
+      const fontsReady = document.fonts?.ready ?? Promise.resolve();
+      fontsReady.then(() => {
+        if (cancelled) return;
+        animationFrame = window.requestAnimationFrame(startIntro);
+      });
+    });
+
     return () => {
-      logoAnimation.cancel();
+      cancelled = true;
+      window.cancelAnimationFrame(animationFrame);
+      logoAnimation?.cancel();
       panelAnimations.forEach((animation) => animation.cancel());
       removeIntro();
     };
