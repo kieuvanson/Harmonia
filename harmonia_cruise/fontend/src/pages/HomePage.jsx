@@ -1,11 +1,52 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import cruiseAngle from '../../images/cruise-angle.jpg';
 import cruiseDeck from '../../images/cruise-deck.jpg';
+import cruiseProfile from '../../images/cruise-profile.jpg';
 import cruiseSide from '../../images/cruise-side.jpg';
 import BookingSection from '../components/BookingSection.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import { charterSteps, specifications, yachts } from '../data/homePageData.js';
+
+const heroSlides = [
+  {
+    image: cruiseSide,
+    alt: 'Du thuyền Harmonia màu trắng đang chạy giữa vịnh đá vôi Hạ Long ban ngày'
+  },
+  {
+    image: cruiseAngle,
+    alt: 'Du thuyền Harmonia nhìn chéo từ phía trước'
+  },
+  {
+    image: cruiseDeck,
+    alt: 'Toàn cảnh boong tàu Harmonia nhìn từ trên cao'
+  }
+];
+
+const demoImages = [cruiseProfile, cruiseSide, cruiseAngle, cruiseDeck];
+
+function getAlternateImage(image) {
+  const imageIndex = demoImages.indexOf(image);
+  return demoImages[(imageIndex + 1) % demoImages.length];
+}
+
+function HoverTransitionImage({ image, hoverImage, alt, className }) {
+  return (
+    <div className={`group overflow-hidden brightness-[0.88] ${className}`}>
+      <img
+        src={image}
+        alt={alt}
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-100 transition-opacity duration-[2600ms] ease-in-out group-hover:opacity-0 motion-reduce:transition-none"
+      />
+      <img
+        src={hoverImage}
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-opacity duration-[2600ms] ease-in-out group-hover:opacity-100 motion-reduce:transition-none"
+      />
+    </div>
+  );
+}
 
 function renderYachtName(name) {
   const match = name.match(/^(\D+)\s+(\d+)$/);
@@ -23,6 +64,7 @@ function HomePage() {
   const progressRef = useRef(null);
   const [scrolled, setScrolled] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [heroImageIndex, setHeroImageIndex] = useState(0);
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -49,6 +91,16 @@ function HomePage() {
     window.addEventListener('scroll', updateOnScroll, { passive: true });
     updateOnScroll();
     return () => window.removeEventListener('scroll', updateOnScroll);
+  }, []);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const intervalId = window.setInterval(() => {
+      setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
+    }, 8000);
+
+    return () => window.clearInterval(intervalId);
   }, []);
 
   useEffect(() => {
@@ -321,11 +373,17 @@ function HomePage() {
 
         <main className="flex-1">
           <section id="hero" className="home-scroll-section relative flex items-end justify-center overflow-hidden bg-scrim-dark">
-            <img
-              src={cruiseSide}
-              alt="Du thuyền Harmonia màu trắng đang chạy giữa vịnh đá vôi Hạ Long ban ngày"
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
+            {heroSlides.map((slide, index) => (
+              <img
+                key={slide.image}
+                src={slide.image}
+                alt={index === heroImageIndex ? slide.alt : ''}
+                aria-hidden={index !== heroImageIndex}
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-[2600ms] ease-in-out ${
+                  index === heroImageIndex ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            ))}
             <div className="absolute inset-0 bg-gradient-to-t from-scrim-dark/80 via-scrim-dark/25 to-scrim-dark/55" aria-hidden="true" />
             <div className="relative z-10 max-w-4xl mx-auto px-lg lg:px-3xl pb-3xl pt-section-lg text-center flex flex-col items-center gap-lg">
               <h1
@@ -361,10 +419,11 @@ function HomePage() {
           <section id="ownership" className="home-scroll-section bg-white text-on-cream-ground">
             <div className="home-ownership-grid grid grid-cols-1 lg:grid-cols-2 items-stretch">
               <div data-reveal className="relative min-h-[480px] lg:min-h-[720px] lg:ml-[1px] bg-white overflow-hidden">
-                <img
-                  src={cruiseAngle}
+                <HoverTransitionImage
+                  image={cruiseAngle}
+                  hoverImage={getAlternateImage(cruiseAngle)}
                   alt="Du thuyền Harmonia nhìn chéo từ phía trước"
-                  className="w-full h-full object-cover object-center"
+                  className="absolute inset-0"
                 />
               </div>
               <div data-reveal style={{ transitionDelay: '100ms' }} className="px-lg py-section lg:px-3xl lg:py-section-lg flex flex-col justify-center">
@@ -420,9 +479,12 @@ function HomePage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
                 {yachts.map((yacht, index) => (
                   <article key={yacht.name} data-reveal data-component-id="card-action" data-component-type="card" data-component-variant="action" style={{ transitionDelay: `${index * 90}ms` }} className="flex flex-col bg-cream-ground h-full">
-                    <div className="w-full aspect-[4/3] overflow-hidden bg-outline-hairline">
-                      <img src={yacht.image} alt={`Du thuyền ${yacht.name}`} className="w-full h-full object-cover" />
-                    </div>
+                    <HoverTransitionImage
+                      image={yacht.image}
+                      hoverImage={getAlternateImage(yacht.image)}
+                      alt={`Du thuyền ${yacht.name}`}
+                      className="relative w-full aspect-[4/3] bg-outline-hairline"
+                    />
                     <div className="p-xl flex flex-col flex-1 justify-between gap-lg">
                       <div className="flex flex-col gap-sm">
                         <h3 data-design-text-token="title-md" className="font-title text-title-md uppercase text-on-cream-ground">{renderYachtName(yacht.name)}</h3>
@@ -442,11 +504,12 @@ function HomePage() {
             </div>
           </section>
 
-          <section id="interior" className="home-scroll-section relative flex items-center bg-scrim-dark overflow-hidden">
-            <img
-              src={cruiseDeck}
+          <section id="interior" className="home-scroll-section group relative flex items-center bg-scrim-dark overflow-hidden">
+            <HoverTransitionImage
+              image={cruiseDeck}
+              hoverImage={getAlternateImage(cruiseDeck)}
               alt="Toàn cảnh boong tàu Harmonia nhìn từ trên cao"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="absolute inset-0"
             />
             <div className="absolute inset-0 bg-scrim-dark/70 md:bg-transparent md:bg-gradient-to-r md:from-scrim-dark/85 md:via-scrim-dark/55 md:to-transparent" aria-hidden="true" />
             <div className="relative z-10 max-w-7xl w-full mx-auto px-lg lg:px-3xl py-section">
