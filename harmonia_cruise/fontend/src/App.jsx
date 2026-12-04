@@ -475,7 +475,7 @@ function HomePage() {
             </div>
           </section>
 
-          <section id="interior" className="home-scroll-section relative min-h-[540px] lg:min-h-[640px] flex items-center bg-scrim-dark overflow-hidden">
+          <section id="interior" className="home-scroll-section relative flex items-center bg-scrim-dark overflow-hidden">
             <img
               src={cruiseDeck}
               alt="Toàn cảnh boong tàu Harmonia nhìn từ trên cao"
