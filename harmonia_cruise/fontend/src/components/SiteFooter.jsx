@@ -1,6 +1,8 @@
 import harmoniaLogo from '../../images/harmonia-logo-teak.png';
 
-function SiteFooter() {
+function SiteFooter({ isHome = true }) {
+  const getHref = (href) => (isHome ? href : `/${href}`);
+
   return (
     <footer className="bg-cream-ground text-on-cream-ground border-t border-outline-hairline py-6 lg:py-8">
       <div className="max-w-7xl mx-auto px-lg lg:px-3xl grid grid-cols-1 md:grid-cols-4 gap-2xl">
@@ -13,18 +15,18 @@ function SiteFooter() {
         <div data-reveal style={{ transitionDelay: '80ms' }} className="flex flex-col gap-md">
           <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Khám phá</span>
           <ul className="flex flex-col gap-sm">
-            <li><a href="#ownership" className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Sở hữu du thuyền</span></a></li>
-            <li><a href="#collection" className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Bộ sưu tập</span></a></li>
-            <li><a href="#interior" className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Nội thất chế tác</span></a></li>
+            <li><a href={getHref('#ownership')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Sở hữu du thuyền</span></a></li>
+            <li><a href={getHref('#collection')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Bộ sưu tập</span></a></li>
+            <li><a href={getHref('#interior')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Nội thất chế tác</span></a></li>
           </ul>
         </div>
 
         <div data-reveal style={{ transitionDelay: '160ms' }} className="flex flex-col gap-md">
           <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Dịch vụ</span>
           <ul className="flex flex-col gap-sm">
-            <li><a href="#charter" className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Thuê tàu riêng</span></a></li>
-            <li><a href="#booking" className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Tư vấn đầu tư</span></a></li>
-            <li><a href="#booking" className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Quản lý vận hành</span></a></li>
+            <li><a href={getHref('#charter')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Thuê tàu riêng</span></a></li>
+            <li><a href={getHref('#booking')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Tư vấn đầu tư</span></a></li>
+            <li><a href={getHref('#booking')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Quản lý vận hành</span></a></li>
           </ul>
         </div>
 
