@@ -143,6 +143,8 @@ function HomePage() {
     }
 
     function handleWheel(event) {
+      if (window.matchMedia('(max-width: 767px)').matches) return;
+
       if (
         event.ctrlKey
         || event.shiftKey
@@ -393,7 +395,7 @@ function HomePage() {
                 data-design-text-token="display-lg"
                 className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-scrim-dark text-balance"
               >
-                Hành trình của sự hài hòa
+                Hành trình của sự lãng mạn
               </h1>
               <p
                 data-component-id="typography-body"

@@ -175,3 +175,15 @@ nav a:not([data-component-id]):hover::after,
     transform: none;
   }
 }
+
+@media (max-width: 767px) {
+  html.home-scroll-enabled {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+
+  .home-scroll-section {
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
+}
