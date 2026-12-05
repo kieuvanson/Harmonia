@@ -161,6 +161,25 @@ html.home-scroll-enabled.home-scroll-animating {
   animation: galleryLightboxEnter 280ms ease-out both;
 }
 
+@keyframes contactWidgetEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.contact-widget-enter {
+  animation: contactWidgetEnter 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.contact-widget-enter--chat {
+  animation-delay: 100ms;
+}
+
 nav a:not([data-component-id]),
 .site-header-cart-icon {
   position: relative;
@@ -220,7 +239,8 @@ nav a:not([data-component-id]):hover::after,
   }
 
   .gallery-image-transition,
-  .gallery-lightbox-enter {
+  .gallery-lightbox-enter,
+  .contact-widget-enter {
     animation: none;
   }
 }

@@ -215,7 +215,12 @@ function HomePage() {
 
   useLayoutEffect(() => {
     const logo = logoRef.current;
-    if (!logo || !logo.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!logo || !logo.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const completionTimeout = window.setTimeout(() => {
+        window.dispatchEvent(new Event('harmonia:intro-complete'));
+      }, 0);
+      return () => window.clearTimeout(completionTimeout);
+    }
 
     let cancelled = false;
     let animationFrame = 0;
@@ -320,7 +325,10 @@ function HomePage() {
         panelAnimations.push(animation);
       });
 
-      logoAnimation.onfinish = removeIntro;
+      logoAnimation.onfinish = () => {
+        removeIntro();
+        window.dispatchEvent(new Event('harmonia:intro-complete'));
+      };
     }
 
     animationFrame = window.requestAnimationFrame(() => {

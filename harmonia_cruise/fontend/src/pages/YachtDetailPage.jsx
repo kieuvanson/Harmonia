@@ -301,7 +301,7 @@ function YachtDetailPage({ slug }) {
         </section>
 
         <div className="flex flex-col">
-          <BookingSection submitted={submitted} onSubmit={handleBookingSubmit} />
+          <BookingSection compact submitted={submitted} onSubmit={handleBookingSubmit} />
           <SiteFooter isHome={false} />
         </div>
       </main>
