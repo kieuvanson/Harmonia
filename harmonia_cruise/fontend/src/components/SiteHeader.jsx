@@ -4,11 +4,11 @@ import HeaderYachtSearch from './HeaderYachtSearch.jsx';
 import { useLanguage } from '../i18n/useLanguage.js';
 
 const menuItems = [
-  { label: 'Bộ sưu tập', href: '#collection', homeHref: '/#collection' },
-  { label: 'Hành trình', href: '#charter', homeHref: '/#charter' },
-  { label: 'Nội thất', href: '#interior', homeHref: '/#interior' },
-  { label: 'Harmonia Club', href: '#booking', homeHref: '/#booking' },
-  { label: 'Liên hệ riêng', href: '#booking', homeHref: '/#booking' }
+  { label: 'Con tàu', href: '#yacht', homeHref: '/#yacht' },
+  { label: 'Bảng giá', href: '#pricing', homeHref: '/#pricing' },
+  { label: 'Tuyến đường', href: '#itineraries', homeHref: '/#itineraries' },
+  { label: 'Cách thuê', href: '#charter', homeHref: '/#charter' },
+  { label: 'Liên hệ', href: '#booking', homeHref: '/#booking' }
 ];
 
 function FlagIcon({ language, compact = false }) {
@@ -108,7 +108,7 @@ function LanguageSwitcher({ compact = false }) {
   );
 }
 
-function SiteHeader({ isHome = false, logoRef, scrolled = true, onYachtSearchSubmit }) {
+function SiteHeader({ isHome = false, logoRef, scrolled = true, onSearchSubmit }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useLanguage();
   const headerClassName = isHome
@@ -170,7 +170,7 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true, onYachtSearchSub
         </nav>
 
         <div className="hidden lg:flex items-center gap-md">
-          {onYachtSearchSubmit && <HeaderYachtSearch onSubmit={onYachtSearchSubmit} />}
+          {onSearchSubmit && <HeaderYachtSearch onSubmit={onSearchSubmit} />}
           <LanguageSwitcher />
           <a
             href="/login"
@@ -182,7 +182,7 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true, onYachtSearchSub
         </div>
 
         <div className="lg:hidden flex items-center gap-xs">
-          {onYachtSearchSubmit && <HeaderYachtSearch onSubmit={onYachtSearchSubmit} />}
+          {onSearchSubmit && <HeaderYachtSearch onSubmit={onSearchSubmit} />}
           <a
             href="/login"
             aria-label={t('Đăng nhập')}

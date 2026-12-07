@@ -3,14 +3,24 @@ import cruiseAngle from '../../images/cruise-angle.webp';
 import cruiseDeck from '../../images/cruise-deck.webp';
 import cruiseProfile from '../../images/cruise-profile.webp';
 import cruiseSide from '../../images/cruise-side.webp';
-import heroVideo from '../../images/2849-163375551_medium.mp4';
+import heroVideo from '../../images/hero-video.mp4';
+import heroMobileVideo from '../../images/hero-mobile.mp4';
+import heroPoster from '../../images/hero-poster.webp';
+import heroMobilePoster from '../../images/hero-poster-mobile.webp';
 import heroMobileAngle from '../../images/hero-mobile-angle.webp';
 import heroMobileDeck from '../../images/hero-mobile-deck.webp';
 import heroMobileSide from '../../images/hero-mobile-side.webp';
 import BookingSection from '../components/BookingSection.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
-import { charterSteps, specifications, yachts } from '../data/homePageData.js';
+import {
+  charterExclusions,
+  charterInclusions,
+  charterSteps,
+  itineraries,
+  pricingPackages,
+  yachts
+} from '../data/homePageData.js';
 import { useLanguage } from '../i18n/useLanguage.js';
 
 const demoImages = [cruiseProfile, cruiseSide, cruiseAngle, cruiseDeck];
@@ -54,17 +64,6 @@ function HoverTransitionImage({ image, hoverImage, mobileImage, mobileHoverImage
   );
 }
 
-function renderYachtName(name) {
-  const match = name.match(/^(\D+)\s+(\d+)$/);
-  if (!match) return name;
-
-  return (
-    <>
-      {match[1]} <span className="font-numeral font-normal tabular-nums">{match[2]}</span>
-    </>
-  );
-}
-
 function HomePage() {
   const { t } = useLanguage();
   const logoRef = useRef(null);
@@ -72,11 +71,17 @@ function HomePage() {
   const scrollAnimationRef = useRef(0);
   const [scrolled, setScrolled] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [yachtSearchQuery, setYachtSearchQuery] = useState('');
+  const [itineraryQuery, setItineraryQuery] = useState('');
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
   const heroVideoEnabled = !prefersReducedMotion;
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+  const heroVideoSrc = isMobileViewport ? heroMobileVideo : heroVideo;
+  const heroPosterSrc = isMobileViewport ? heroMobilePoster : heroPoster;
+  const yacht = yachts[0];
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -114,6 +119,18 @@ function HomePage() {
 
     return () => {
       motionQuery.removeEventListener('change', updatePreference);
+    };
+  }, []);
+
+  useEffect(() => {
+    const viewportQuery = window.matchMedia('(max-width: 767px)');
+    const updateViewport = () => setIsMobileViewport(viewportQuery.matches);
+
+    viewportQuery.addEventListener('change', updateViewport);
+    updateViewport();
+
+    return () => {
+      viewportQuery.removeEventListener('change', updateViewport);
     };
   }, []);
 
@@ -386,15 +403,15 @@ function HomePage() {
     event.currentTarget.reset();
   }
 
-  function handleYachtSearchSubmit(event) {
+  function handleItinerarySearchSubmit(event) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    setYachtSearchQuery(String(formData.get('searchQuery') ?? '').trim());
-    document.querySelector('#collection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setItineraryQuery(String(formData.get('searchQuery') ?? '').trim());
+    document.querySelector('#itineraries')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function handleExploreClick(event) {
-    const section = document.querySelector('#ownership');
+    const section = document.querySelector('#yacht');
     if (!section) return;
 
     event.preventDefault();
@@ -406,7 +423,7 @@ function HomePage() {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       window.scrollTo(0, targetY);
-      window.history.replaceState(null, '', '#ownership');
+      window.history.replaceState(null, '', '#yacht');
       return;
     }
 
@@ -415,7 +432,7 @@ function HomePage() {
     function animateScroll(now) {
       const progress = Math.min(1, (now - startTime) / duration);
       const easedProgress = 1 - ((1 - progress) ** 3);
-      window.scrollTo(0, startY + ((targetY - startY) * easedProgress));
+      window.scrollTo(0, startY + (targetY - startY) * easedProgress);
 
       if (progress < 1) {
         scrollAnimationRef.current = window.requestAnimationFrame(animateScroll);
@@ -423,25 +440,26 @@ function HomePage() {
       }
 
       window.scrollTo(0, targetY);
-      window.history.replaceState(null, '', '#ownership');
+      window.history.replaceState(null, '', '#yacht');
     }
 
     scrollAnimationRef.current = window.requestAnimationFrame(animateScroll);
   }
 
-  const normalizedQuery = normalizeSearchText(yachtSearchQuery);
+  const normalizedQuery = normalizeSearchText(itineraryQuery);
 
-  const filteredYachts = normalizedQuery
-    ? yachts.filter((yacht) => {
+  const filteredItineraries = normalizedQuery
+    ? itineraries.filter((route) => {
       const searchableText = [
-        yacht.name,
-        t(yacht.description),
-        ...yacht.specifications.flatMap(([label, value]) => [t(label), t(value)])
+        route.name,
+        route.description,
+        route.duration,
+        ...route.highlights
       ].join(' ');
 
       return normalizeSearchText(searchableText).includes(normalizedQuery);
     })
-    : yachts;
+    : itineraries;
 
   return (
     <>
@@ -451,19 +469,14 @@ function HomePage() {
         aria-hidden="true"
       />
       <div className="home-page min-h-screen flex flex-col bg-cream-ground text-on-cream-ground font-body antialiased selection:bg-champagne selection:text-on-champagne">
-        <SiteHeader
-          isHome
-          logoRef={logoRef}
-          scrolled={scrolled}
-          onYachtSearchSubmit={handleYachtSearchSubmit}
-        />
+        <SiteHeader isHome logoRef={logoRef} scrolled={scrolled} onSearchSubmit={handleItinerarySearchSubmit} />
 
         <main className="flex-1 max-md:pt-[72px]">
           <section id="hero" className="home-scroll-section home-hero-section relative flex items-end justify-center overflow-hidden bg-scrim-dark max-md:flex-col max-md:items-stretch">
             <div className="absolute inset-0 max-md:relative max-md:inset-auto max-md:w-full max-md:aspect-square max-md:shrink-0">
               <video
-                src={heroVideoEnabled ? heroVideo : undefined}
-                poster={cruiseSide}
+                src={heroVideoEnabled ? heroVideoSrc : undefined}
+                poster={heroPosterSrc}
                 autoPlay={heroVideoEnabled}
                 loop
                 muted
@@ -472,7 +485,7 @@ function HomePage() {
                 aria-hidden="true"
                 tabIndex={-1}
                 onError={(event) => console.error('Unable to load the hero video.', event.currentTarget.error)}
-                className={`absolute inset-0 h-full w-full object-cover object-[center_48%] ${
+                className={`absolute inset-0 h-full w-full object-cover ${
                   heroVideoEnabled ? 'block' : 'max-md:hidden'
                 }`}
               />
@@ -489,14 +502,14 @@ function HomePage() {
                 </picture>
               )}
             </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-scrim-dark/80 via-scrim-dark/25 to-scrim-dark/55 max-md:hidden" aria-hidden="true" />
+            <div className="absolute inset-0 bg-gradient-to-t from-scrim-dark/70 via-scrim-dark/10 to-scrim-dark/45 max-md:hidden" aria-hidden="true" />
             <div className="relative z-10 w-full max-w-6xl mx-auto px-lg lg:px-3xl pb-3xl pt-section-lg max-md:relative max-md:inset-auto max-md:bottom-auto max-md:bg-cream-ground max-md:px-md max-md:py-lg text-center flex flex-col items-center gap-lg max-md:gap-sm">
               <h1
                 data-component-id="typography-display"
                 data-component-type="typography"
                 data-component-variant="display"
                 data-design-text-token="display-lg"
-                className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-scrim-dark max-md:text-[26px] max-md:leading-[32px] max-md:tracking-[1.2px] max-md:text-on-cream-ground text-balance"
+                className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-scrim-dark max-md:text-[26px] max-md:leading-[32px] max-md:tracking-[1.2px] max-md:text-on-cream-ground text-balance drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]"
               >
                 {t('Một chuyến đi, theo cách của bạn')}
               </h1>
@@ -505,29 +518,43 @@ function HomePage() {
                 data-component-type="typography"
                 data-component-variant="body"
                 data-design-text-token="body-lg"
-                className="font-body text-body-lg text-on-scrim-dark/90 max-md:text-[13px] max-md:leading-[20px] max-md:text-sand-text max-w-xl text-pretty"
+                className="font-body text-body-lg text-on-scrim-dark/90 max-md:text-[13px] max-md:leading-[20px] max-md:text-sand-text max-w-xl text-pretty drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]"
               >
-                {t('Khám phá bộ sưu tập du thuyền Harmonia và bắt đầu hành trình riêng của bạn.')}
+                {t('Một con tàu duy nhất tại vịnh Hạ Long. Thuê theo giờ, theo ngày hoặc theo tuần — bạn chọn nhịp, chúng tôi lo phần còn lại.')}
               </p>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-md sm:gap-lg mt-sm">
+                <a
+                  href="#booking"
+                  className="inline-flex items-center justify-center border border-teak bg-teak px-3xl py-md font-label text-label-lg uppercase text-on-teak transition-colors duration-state-change ease-state-change hover:border-bronze hover:bg-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+                >
+                  {t('Đặt chuyến ngay')}
+                </a>
+                <a
+                  href="#pricing"
+                  className="inline-flex items-center justify-center border border-on-scrim-dark/50 px-3xl py-md font-label text-label-lg uppercase text-on-scrim-dark transition-colors duration-state-change ease-state-change hover:border-champagne hover:text-champagne focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne"
+                >
+                  {t('Xem bảng giá')}
+                </a>
+              </div>
             </div>
           </section>
 
           <section className="relative z-20 flex h-[76px] items-center justify-center border-b border-outline-hairline bg-cream-ground text-on-cream-ground">
             <a
-              href="#ownership"
+              href="#yacht"
               onClick={handleExploreClick}
               className="group inline-flex h-full flex-col items-center justify-center gap-0 font-body text-body-md text-sand-text transition-colors duration-state-change ease-state-change hover:text-teak focus-visible:outline focus-visible:outline-1 focus-visible:outline-bronze"
             >
-              <span>{t('Khám phá du thuyền')}</span>
+              <span>{t('Khám phá con tàu')}</span>
               <span className="material-symbols-outlined text-sm text-bronze transition-transform duration-state-change ease-state-change group-hover:translate-y-1" aria-hidden="true">
                 keyboard_arrow_down
               </span>
             </a>
           </section>
 
-          <section id="ownership" className="home-scroll-section bg-white text-on-cream-ground">
-            <div className="home-ownership-grid grid grid-cols-1 lg:grid-cols-2 items-stretch">
-              <div data-reveal className="relative max-md:order-2 min-h-[480px] lg:min-h-[720px] max-md:min-h-0 max-md:aspect-[9/16] lg:ml-[1px] bg-white overflow-hidden">
+          <section id="yacht" className="home-scroll-section home-ownership-grid bg-white text-on-cream-ground">
+            <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch">
+              <div data-reveal className="relative min-h-[480px] lg:min-h-[720px] max-md:min-h-0 max-md:aspect-[9/16] lg:ml-[1px] bg-white overflow-hidden">
                 <HoverTransitionImage
                   image={cruiseAngle}
                   hoverImage={getAlternateImage(cruiseAngle)}
@@ -537,10 +564,10 @@ function HomePage() {
                   className="absolute inset-0 max-md:aspect-[9/16] max-md:min-h-0"
                 />
               </div>
-              <div className="max-md:contents px-lg py-section lg:px-3xl lg:py-section-lg flex flex-col justify-center">
-                <div className="max-md:contents w-full flex flex-col gap-xl">
-                  <div className="max-md:contents flex flex-col gap-md">
-                    <div data-reveal style={{ transitionDelay: '100ms' }} className="max-md:order-1 max-md:px-lg max-md:pt-section max-md:pb-lg flex flex-col gap-md">
+              <div className="px-lg py-section lg:px-3xl lg:py-section-lg flex flex-col justify-center">
+                <div className="w-full flex flex-col gap-xl">
+                  <div className="flex flex-col gap-md">
+                    <div data-reveal style={{ transitionDelay: '100ms' }} className="flex flex-col gap-md">
                       <span
                         data-component-id="typography-label"
                         data-component-type="typography"
@@ -548,26 +575,26 @@ function HomePage() {
                         data-design-text-token="label-sm"
                         className="font-label text-label-sm uppercase text-bronze"
                       >
-                        {t('SỞ HỮU')}
+                        {t('CON TÀU CỦA CHÚNG TÔI')}
                       </span>
                       <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-cream-ground text-balance">
                         {t('Một con tàu, một phong cách sống')}
                       </h2>
                     </div>
-                    <p data-reveal data-design-text-token="body-lg" className="max-md:order-3 max-md:px-lg max-md:pt-lg font-body text-body-lg text-sand-text text-pretty">
-                      {t('Mỗi chiếc Harmonia được hoàn thiện thủ công theo đơn đặt hàng riêng, mang đến không gian sống biệt lập trên mặt nước cùng dịch vụ quản lý và vận hành trọn gói tại vịnh Hạ Long.')}
+                    <p data-reveal data-design-text-token="body-lg" className="font-body text-body-lg text-sand-text text-pretty">
+                      {t('Harmonia là con tàu duy nhất của Công ty TNHH Hương Anh Cruises, vận hành tại vịnh Hạ Long từ năm 2025. 38,5 m dài, 5 cabin riêng tư và 12 chỗ cho tối đa 12 khách — không phải một bộ sưu tập, mà là một con tàu được chăm chút kỹ để dành riêng cho bạn.')}
                     </p>
                   </div>
-                  <div data-reveal data-component-id="table-standard" data-component-type="table" data-component-variant="standard" className="max-md:order-4 max-md:px-lg max-md:pb-section w-full">
+                  <div data-reveal data-component-id="table-standard" data-component-type="table" data-component-variant="standard" className="w-full">
                     <table className="w-full border-collapse">
                       <tbody className="divide-y divide-outline-hairline border-y border-outline-hairline">
-                        {specifications.map(([label, value]) => (
+                        {yacht.specifications.map(([label, value]) => (
                           <tr key={label}>
                             <th scope="row" className="py-md text-left font-normal">
                               <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-sand-text">{t(label)}</span>
                             </th>
                             <td className="py-md text-right">
-                              <span className={`font-body text-body-lg tabular-nums ${label === 'Tình trạng' ? 'text-teak' : 'text-on-cream-ground'}`}>
+                              <span className="font-body text-body-lg tabular-nums text-on-cream-ground">
                                 {t(value)}
                               </span>
                             </td>
@@ -576,50 +603,147 @@ function HomePage() {
                       </tbody>
                     </table>
                   </div>
+                  <a
+                    href={`/yacht/${yacht.slug}`}
+                    className="inline-flex w-fit items-center gap-sm border border-teak px-2xl py-md font-label text-label-lg uppercase text-teak hover:bg-teak hover:text-on-teak transition-colors duration-state-change ease-state-change"
+                  >
+                    {t('Xem hồ sơ con tàu')}
+                    <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                  </a>
                 </div>
               </div>
             </div>
           </section>
 
-          <section id="collection" className="home-scroll-section bg-sand-surface text-on-sand-surface py-section lg:py-section-lg">
+          <section id="pricing" className="home-scroll-section bg-cream-ground text-on-cream-ground py-section lg:py-section-lg">
             <div className="max-w-7xl mx-auto px-lg lg:px-3xl flex flex-col gap-3xl">
               <div data-reveal className="flex flex-col gap-sm max-w-3xl">
-                <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-sand-text">{t('BỘ SƯU TẬP')}</span>
-                <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-sand-surface">
-                  {t('Những tuyệt tác trên vịnh')}
+                <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('BẢNG GIÁ')}</span>
+                <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase">
+                  {t('Chọn cách thuê phù hợp nhất')}
                 </h2>
-              </div>
-              {filteredYachts.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
-                  {filteredYachts.map((yacht, index) => (
-                    <article key={yacht.name} data-reveal data-component-id="card-action" data-component-type="card" data-component-variant="action" style={{ transitionDelay: `${index * 90}ms` }} className="flex flex-col bg-cream-ground h-full">
-                      <HoverTransitionImage
-                        image={yacht.image}
-                        hoverImage={getAlternateImage(yacht.image)}
-                        alt={`${t('Du thuyền')} ${yacht.name}`}
-                        className="relative w-full aspect-[4/3] bg-outline-hairline"
-                      />
-                      <div className="p-xl flex flex-col flex-1 justify-between gap-lg">
-                        <div className="flex flex-col gap-sm">
-                          <h3 data-design-text-token="title-md" className="font-title text-title-md uppercase text-on-cream-ground">{renderYachtName(yacht.name)}</h3>
-                          <p data-design-text-token="body-md" className="font-body text-body-md text-sand-text text-balance">{t(yacht.description)}</p>
-                        </div>
-                        <footer className="flex flex-col gap-md pt-md border-t border-outline-hairline">
-                          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('Giá theo yêu cầu')}</span>
-                          <a href={`/yacht/${yacht.slug}`} className="inline-flex items-center gap-sm font-label text-sm font-medium tracking-[1.5px] uppercase text-teak hover:text-on-cream-ground hover:underline underline-offset-4 transition-colors duration-state-change ease-state-change">
-                            <span data-design-text-token="body-md">{t('Xem chi tiết')}</span>
-                            <span className="material-symbols-outlined text-lg text-bronze" aria-hidden="true">arrow_forward</span>
-                          </a>
-                        </footer>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <p className="font-body text-body-md text-sand-text" role="status">
-                  {t('Không tìm thấy du thuyền phù hợp')}
+                <p className="font-body text-body-lg text-sand-text text-pretty">
+                  {t('Giá dưới đây đã gồm thuyền trưởng, phi hành đoàn và thực đơn trên tàu. Chỉ cần chọn hạng, phần còn lại chúng tôi sắp xếp cùng bạn.')}
                 </p>
-              )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+                {pricingPackages.map((pack, index) => (
+                  <article
+                    key={pack.id}
+                    data-reveal
+                    style={{ transitionDelay: `${index * 90}ms` }}
+                    className={`flex flex-col gap-lg p-xl md:p-2xl ${
+                      pack.featured
+                        ? 'bg-teak text-on-teak border border-teak'
+                        : 'bg-sand-surface text-on-sand-surface border border-outline-hairline'
+                    }`}
+                  >
+                    <div className="flex flex-col gap-sm">
+                      <span className={`font-label text-label-sm uppercase ${pack.featured ? 'text-champagne' : 'text-bronze'}`}>
+                        {t(pack.name)}
+                      </span>
+                      <p className={`font-headline text-title-md uppercase ${pack.featured ? 'text-on-teak' : 'text-on-sand-surface'}`}>
+                        {t(pack.price)}
+                      </p>
+                      <p className={`font-label text-label-sm uppercase ${pack.featured ? 'text-on-teak/70' : 'text-sand-text'}`}>
+                        {t(pack.priceNote)}
+                      </p>
+                    </div>
+                    <p className={`font-body text-body-md text-pretty ${pack.featured ? 'text-on-teak/85' : 'text-sand-text'}`}>
+                      {t(pack.description)}
+                    </p>
+                    <a
+                      href="#booking"
+                      className={`mt-auto inline-flex items-center justify-center gap-sm px-2xl py-sm font-label text-label-lg uppercase transition-colors duration-state-change ease-state-change ${
+                        pack.featured
+                          ? 'border border-on-teak bg-on-teak text-teak hover:bg-transparent hover:text-on-teak'
+                          : 'border border-teak text-teak hover:bg-teak hover:text-on-teak'
+                      }`}
+                    >
+                      {t('Đặt chuyến này')}
+                    </a>
+                  </article>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2xl">
+                <div data-reveal className="flex flex-col gap-md border border-outline-hairline bg-white p-xl">
+                  <span className="font-label text-label-sm uppercase text-bronze">{t('Bao gồm')}</span>
+                  <ul className="flex flex-col gap-sm">
+                    {charterInclusions.map((item) => (
+                      <li key={item} className="flex items-start gap-sm font-body text-body-md text-on-cream-ground">
+                        <span className="material-symbols-outlined text-base text-bronze leading-none mt-[3px]" aria-hidden="true">check</span>
+                        {t(item)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div data-reveal style={{ transitionDelay: '90ms' }} className="flex flex-col gap-md border border-outline-hairline bg-white p-xl">
+                  <span className="font-label text-label-sm uppercase text-sand-text">{t('Không bao gồm')}</span>
+                  <ul className="flex flex-col gap-sm">
+                    {charterExclusions.map((item) => (
+                      <li key={item} className="flex items-start gap-sm font-body text-body-md text-sand-text">
+                        <span className="material-symbols-outlined text-base text-sand-text leading-none mt-[3px]" aria-hidden="true">remove</span>
+                        {t(item)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="itineraries" className="home-scroll-section bg-sand-surface text-on-sand-surface py-section lg:py-section-lg">
+            <div className="max-w-7xl mx-auto px-lg lg:px-3xl flex flex-col gap-3xl">
+              <div data-reveal className="flex flex-col gap-sm max-w-3xl">
+                <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-sand-text">{t('TUYẾN ĐƯỜNG')}</span>
+                <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase">
+                  {t('Những hành trình sẵn có')}
+                </h2>
+                <p className="font-body text-body-lg text-sand-text text-pretty">
+                  {t('Bốn tuyến được thuyền trưởng của chúng tôi chạy thường xuyên. Bạn có thể chọn nguyên tuyến, hoặc nói với chúng tôi bạn muốn đi đâu — mọi thứ đều có thể sắp xếp lại.')}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-xl items-stretch">
+                {filteredItineraries.map((route, index) => (
+                  <article
+                    key={route.id}
+                    data-reveal
+                    style={{ transitionDelay: `${index * 90}ms` }}
+                    className="flex flex-col gap-lg bg-cream-ground p-xl md:p-2xl"
+                  >
+                    <div className="flex items-start justify-between gap-lg">
+                      <h3 className="font-title text-title-md uppercase text-on-cream-ground">{t(route.name)}</h3>
+                      <span className="shrink-0 font-label text-label-sm uppercase text-bronze tabular-nums">{t(route.duration)}</span>
+                    </div>
+                    <p className="font-body text-body-md text-sand-text text-pretty">{t(route.description)}</p>
+                    <ul className="flex flex-wrap gap-sm">
+                      {route.highlights.map((highlight) => (
+                        <li key={highlight} className="border border-outline-hairline px-sm py-xs font-label text-label-sm uppercase text-sand-text">
+                          {t(highlight)}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-auto flex items-center justify-between gap-lg border-t border-outline-hairline pt-md">
+                      <span className="font-headline text-title-md text-on-cream-ground tabular-nums">{t(route.price)}</span>
+                      <a
+                        href="#booking"
+                        className="inline-flex items-center gap-sm font-label text-sm font-medium tracking-[1.5px] uppercase text-teak hover:text-on-cream-ground hover:underline underline-offset-4 transition-colors duration-state-change ease-state-change"
+                      >
+                        {t('Đặt tuyến này')}
+                        <span className="material-symbols-outlined text-lg text-bronze" aria-hidden="true">arrow_forward</span>
+                      </a>
+                    </div>
+                  </article>
+                ))}
+                {filteredItineraries.length === 0 && (
+                  <p className="font-body text-body-md text-sand-text" role="status">
+                    {t('Không tìm thấy tuyến phù hợp')}
+                  </p>
+                )}
+              </div>
             </div>
           </section>
 
@@ -642,6 +766,13 @@ function HomePage() {
                 <p data-design-text-token="body-lg" className="font-body text-body-lg text-on-scrim-dark/90 text-pretty">
                   {t('Trần gỗ tự nhiên uốn lượn theo đường sóng, kết hợp ghế da thủ công và ánh sáng dịu nhẹ tại quầy bar riêng nhìn thẳng ra vịnh.')}
                 </p>
+                <a
+                  href={`/yacht/${yacht.slug}`}
+                  className="mt-sm inline-flex w-fit items-center gap-sm border border-on-scrim-dark/50 px-2xl py-sm font-label text-label-lg uppercase text-on-scrim-dark transition-colors duration-state-change ease-state-change hover:border-champagne hover:text-champagne"
+                >
+                  {t('Xem hồ sơ con tàu')}
+                  <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+                </a>
               </div>
             </div>
           </section>
@@ -649,9 +780,9 @@ function HomePage() {
           <section id="charter" className="home-scroll-section home-charter-section bg-cream-ground text-on-cream-ground py-section lg:py-section-lg">
             <div className="max-w-7xl mx-auto px-lg lg:px-3xl flex flex-col gap-3xl">
               <div data-reveal className="text-center max-w-3xl mx-auto flex flex-col gap-sm">
-                <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('THUÊ TÀU RIÊNG')}</span>
+                <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('CÁCH THUÊ')}</span>
                 <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-cream-ground">
-                  {t('Hải trình được thiết kế riêng')}
+                  {t('Chỉ bốn bước là đi')}
                 </h2>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-outline-hairline border-y border-outline-hairline">
@@ -671,10 +802,7 @@ function HomePage() {
         </main>
 
         <div className="home-scroll-section home-contact-panel flex flex-col">
-          <BookingSection
-            submitted={submitted}
-            onSubmit={handleBookingSubmit}
-          />
+          <BookingSection submitted={submitted} onSubmit={handleBookingSubmit} />
           <SiteFooter />
         </div>
       </div>

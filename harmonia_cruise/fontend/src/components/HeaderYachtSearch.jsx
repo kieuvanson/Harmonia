@@ -91,21 +91,21 @@ function HeaderYachtSearch({ onSubmit }) {
         onBlur={handleFormBlur}
         className={formClasses}
       >
-        <label htmlFor={inputId} className="sr-only">{t('Tìm du thuyền')}</label>
+        <label htmlFor={inputId} className="sr-only">{t('Tìm tuyến')}</label>
         <input
           ref={inputRef}
           id={inputId}
           type="search"
           name="searchQuery"
           tabIndex={isOpen ? 0 : -1}
-          placeholder={t('Tìm du thuyền')}
+          placeholder={t('Tìm tuyến')}
           onFocus={() => setIsOpen(true)}
           className="min-w-0 flex-1 border-0 bg-transparent px-4 py-1 font-body text-body-md text-on-cream-ground placeholder:text-sand-text/70 focus:ring-0"
         />
         <button
           type="submit"
           tabIndex={isOpen ? 0 : -1}
-          aria-label={t('Tìm du thuyền')}
+          aria-label={t('Tìm tuyến')}
           className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-teak text-on-teak transition-colors hover:bg-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze lg:hidden"
         >
           <span className="material-symbols-outlined text-xl" aria-hidden="true">search</span>
@@ -114,7 +114,7 @@ function HeaderYachtSearch({ onSubmit }) {
 
       <button
         type="button"
-        aria-label={t('Tìm du thuyền')}
+        aria-label={t('Tìm tuyến')}
         aria-expanded={isOpen}
         aria-controls={formId}
         onClick={handleTriggerClick}

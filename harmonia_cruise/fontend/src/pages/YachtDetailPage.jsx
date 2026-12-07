@@ -51,7 +51,7 @@ function YachtDetailPage({ slug }) {
             <span className="font-label text-label-sm uppercase text-bronze">HARMONIA CRUISE</span>
             <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase">{t('Không tìm thấy du thuyền')}</h1>
             <a href="/#collection" className="font-label text-label-lg uppercase text-teak hover:text-champagne transition-colors">
-              {t('Quay lại bộ sưu tập')}
+              {t('Quay lại trang chủ')}
             </a>
           </div>
         </main>
@@ -99,8 +99,8 @@ function YachtDetailPage({ slug }) {
             className="absolute top-32 left-lg lg:left-3xl z-20 inline-flex items-center gap-sm rounded-full bg-scrim-dark/45 px-md py-sm font-label text-label-sm uppercase text-on-scrim-dark/90 backdrop-blur-sm transition-colors hover:text-champagne"
           >
             <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
-            {t('Bộ sưu tập')}
-          </a>
+                {t('Quay lại trang chủ')}
+              </a>
           <div className="relative z-10 w-full max-w-7xl mx-auto px-lg lg:px-3xl pb-2xl pt-[180px] max-md:h-[78svh] max-md:px-lg max-md:pt-0 max-md:pb-0">
             <div className="max-w-3xl flex flex-col gap-md max-md:absolute max-md:inset-x-0 max-md:bottom-sm max-md:max-w-none max-md:items-center max-md:px-lg max-md:text-center max-md:gap-sm">
               <span className="inline-flex w-fit items-center rounded-full border border-champagne/40 bg-[#241B15]/75 px-md py-xs font-label text-label-sm uppercase text-[#F3C77B] shadow-sm backdrop-blur-sm">
@@ -108,6 +108,13 @@ function YachtDetailPage({ slug }) {
               </span>
               <h1 className="font-headline text-display-lg-mobile md:text-display-lg uppercase text-on-scrim-dark">{yacht.name}</h1>
               <p className="font-body text-body-lg text-on-scrim-dark/85 max-w-2xl">{t(yacht.description)}</p>
+              <a
+                href="/#booking"
+                className="mt-sm inline-flex w-fit items-center gap-sm border border-on-scrim-dark/50 px-2xl py-sm font-label text-label-lg uppercase text-on-scrim-dark transition-colors duration-state-change ease-state-change hover:border-champagne hover:text-champagne"
+              >
+                {t('Đặt chuyến ngay')}
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
+              </a>
             </div>
           </div>
         </section>
@@ -166,7 +173,7 @@ function YachtDetailPage({ slug }) {
                 ))}
               </div>
               <a href="#booking" className="inline-flex w-fit items-center gap-sm border border-teak px-2xl py-md font-label text-label-lg uppercase text-teak hover:bg-teak hover:text-on-teak transition-colors duration-state-change ease-state-change">
-                {t('Đặt lịch trải nghiệm')}
+                {t('Đặt chuyến ngay')}
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">arrow_forward</span>
               </a>
             </div>
@@ -223,8 +230,7 @@ function YachtDetailPage({ slug }) {
             <div className="max-w-3xl flex flex-col gap-md">
               <span className="font-label text-label-sm uppercase text-sand-text">{t('TRẢI NGHIỆM TRÊN TÀU')}</span>
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase">
-                {t('Không gian và dịch vụ trên')} {yacht.name}
-              </h2>
+                {t('Không gian và dịch vụ trên')} {yacht.name}              </h2>
             </div>
             <div>
               <div className="mb-xl flex border-b border-outline-hairline" role="tablist" aria-label={t('Thông tin du thuyền')}>
