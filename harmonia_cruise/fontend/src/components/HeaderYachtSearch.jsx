@@ -1,13 +1,13 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '../i18n/useLanguage.js';
 
-function HeaderYachtSearch({ onSubmit, compact = false }) {
+function HeaderYachtSearch({ onSubmit }) {
   const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
   const inputId = useId();
-  const panelId = `${inputId}-panel`;
+  const formId = `${inputId}-form`;
 
   useEffect(() => {
     function handlePointerDown(event) {
@@ -15,7 +15,10 @@ function HeaderYachtSearch({ onSubmit, compact = false }) {
     }
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') {
+        setIsOpen(false);
+        inputRef.current?.blur();
+      }
     }
 
     document.addEventListener('pointerdown', handlePointerDown);
@@ -26,66 +29,99 @@ function HeaderYachtSearch({ onSubmit, compact = false }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (compact && isOpen) inputRef.current?.focus();
-  }, [compact, isOpen]);
+  function handleMouseEnter() {
+    setIsOpen(true);
+  }
+
+  function handleMouseLeave() {
+    const ownerDocument = containerRef.current?.ownerDocument ?? document;
+    if (ownerDocument.activeElement !== inputRef.current) setIsOpen(false);
+  }
+
+  function handleFormBlur(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+  }
 
   function handleSubmit(event) {
     onSubmit(event);
     setIsOpen(false);
   }
 
-  function renderSearchForm(className) {
-    return (
-      <form onSubmit={handleSubmit} className={className}>
+  function handleTriggerClick() {
+    if (isOpen) {
+      inputRef.current?.focus();
+      return;
+    }
+
+    setIsOpen(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }
+
+  const formClasses = [
+    'absolute z-[70] flex h-10 items-center overflow-hidden bg-white',
+    'transition-[width,opacity] duration-300 ease-state-change',
+    'max-lg:fixed max-lg:left-4 max-lg:top-[80px] max-lg:h-12 max-lg:rounded-[4px]',
+    'lg:right-0 lg:top-1/2 lg:-translate-y-1/2 lg:rounded-l-[4px] lg:pr-10',
+    isOpen
+      ? 'w-[calc(100vw-32px)] lg:w-64 opacity-100'
+      : 'w-0 opacity-0 pointer-events-none'
+  ].join(' ');
+
+  const triggerClasses = [
+    'relative z-[80] inline-flex h-10 w-10 shrink-0 items-center justify-center',
+    'transition-colors duration-300 ease-state-change',
+    'focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze',
+    isOpen
+      ? 'bg-white text-bronze lg:rounded-r-[4px]'
+      : 'text-inherit hover:text-bronze'
+  ].join(' ');
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative flex shrink-0 items-center"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <form
+        id={formId}
+        role="search"
+        aria-hidden={!isOpen}
+        onSubmit={handleSubmit}
+        onBlur={handleFormBlur}
+        className={formClasses}
+      >
         <label htmlFor={inputId} className="sr-only">{t('Tìm du thuyền')}</label>
         <input
           ref={inputRef}
           id={inputId}
           type="search"
           name="searchQuery"
+          tabIndex={isOpen ? 0 : -1}
           placeholder={t('Tìm du thuyền')}
-          className="min-w-0 flex-1 border-0 bg-transparent px-3 py-1 font-body text-body-md text-on-cream-ground placeholder:text-sand-text/70 focus:ring-0"
+          onFocus={() => setIsOpen(true)}
+          className="min-w-0 flex-1 border-0 bg-transparent px-4 py-1 font-body text-body-md text-on-cream-ground placeholder:text-sand-text/70 focus:ring-0"
         />
         <button
           type="submit"
+          tabIndex={isOpen ? 0 : -1}
           aria-label={t('Tìm du thuyền')}
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-teak text-on-teak transition-colors hover:bg-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[3px] bg-teak text-on-teak transition-colors hover:bg-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze lg:hidden"
         >
           <span className="material-symbols-outlined text-xl" aria-hidden="true">search</span>
         </button>
       </form>
-    );
-  }
 
-  if (!compact) {
-    return renderSearchForm(
-      'flex h-10 w-44 items-center gap-1 rounded-[4px] border border-outline-hairline bg-cream-ground px-1 transition-colors focus-within:border-bronze xl:w-56'
-    );
-  }
-
-  return (
-    <div ref={containerRef} className="relative flex items-center">
       <button
         type="button"
         aria-label={t('Tìm du thuyền')}
         aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex h-8 w-7 items-center justify-center rounded-sm transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+        aria-controls={formId}
+        onClick={handleTriggerClick}
+        className={triggerClasses}
       >
         <span className="material-symbols-outlined text-xl" aria-hidden="true">search</span>
       </button>
-      {isOpen && (
-        <div
-          id={panelId}
-          className="fixed left-4 top-[72px] z-[70] w-[calc(100vw-32px)] lg:right-lg lg:w-80"
-        >
-          {renderSearchForm(
-            'flex h-12 w-full items-center gap-1 rounded-[4px] border border-champagne/80 bg-cream-ground px-1 text-on-cream-ground shadow-[0_8px_24px_rgba(34,26,22,0.16)]'
-          )}
-        </div>
-      )}
     </div>
   );
 }

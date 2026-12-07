@@ -12,6 +12,16 @@ const translations = {
   'Điều hướng chính': 'Main navigation',
   'Đặt lịch tư vấn': 'Book a consultation',
   'Gọi Harmonia': 'Call Harmonia',
+  'Đăng nhập': 'Sign in',
+  'Truy cập hồ sơ du thuyền, lịch trình và yêu cầu tư vấn của bạn.': 'Access your yacht profiles, itineraries, and consultation requests.',
+  'Email': 'Email',
+  'Mật khẩu': 'Password',
+  'Ghi nhớ đăng nhập': 'Remember me',
+  'Quên mật khẩu?': 'Forgot password?',
+  'Yêu cầu đăng nhập đã được gửi. Cố vấn Harmonia sẽ liên hệ xác nhận.': 'Your sign-in request has been sent. A Harmonia advisor will confirm shortly.',
+  'Chưa có tài khoản?': 'No account yet?',
+  'Đăng ký': 'Register',
+  'Quay lại trang chủ': 'Back to home',
   'HỒ SƠ DU THUYỀN': 'YACHT PROFILE',
   'Một chuyến đi, theo cách của bạn': 'A journey, your way',
   'Khám phá bộ sưu tập du thuyền Harmonia và bắt đầu hành trình riêng của bạn.': 'Discover the Harmonia collection and begin your own private voyage.',
@@ -148,9 +158,13 @@ export function LanguageProvider({ children }) {
   useEffect(() => {
     window.localStorage.setItem('harmonia-language', language);
     document.documentElement.lang = language;
-    document.title = language === 'en'
-      ? 'Harmonia Cruise — Luxury cruising in Ha Long Bay'
-      : 'Harmonia Cruise — Nghệ thuật du ngoạn Hạ Long';
+
+    const isLoginPage = window.location.pathname.replace(/\/+$/, '') === '/login';
+    document.title = isLoginPage
+      ? (language === 'en' ? 'Sign in — Harmonia Cruise' : 'Đăng nhập — Harmonia Cruise')
+      : (language === 'en'
+        ? 'Harmonia Cruise — Luxury cruising in Ha Long Bay'
+        : 'Harmonia Cruise — Nghệ thuật du ngoạn Hạ Long');
   }, [language]);
 
   const value = useMemo(() => ({

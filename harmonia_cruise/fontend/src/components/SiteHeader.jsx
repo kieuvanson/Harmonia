@@ -142,7 +142,6 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true, onYachtSearchSub
           >
             <span className="material-symbols-outlined">{menuOpen ? 'close' : 'menu'}</span>
           </button>
-          {onYachtSearchSubmit && <HeaderYachtSearch compact onSubmit={onYachtSearchSubmit} />}
           <LanguageSwitcher compact />
         </div>
 
@@ -171,31 +170,30 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true, onYachtSearchSub
         </nav>
 
         <div className="hidden lg:flex items-center gap-md">
-          {onYachtSearchSubmit && (
-            <>
-              <div className="hidden xl:block">
-                <HeaderYachtSearch onSubmit={onYachtSearchSubmit} />
-              </div>
-              <div className="xl:hidden">
-                <HeaderYachtSearch compact onSubmit={onYachtSearchSubmit} />
-              </div>
-            </>
-          )}
+          {onYachtSearchSubmit && <HeaderYachtSearch onSubmit={onYachtSearchSubmit} />}
           <LanguageSwitcher />
+          <a
+            href="/login"
+            aria-label={t('Đăng nhập')}
+            className="inline-flex h-10 w-9 items-center justify-center rounded-sm transition-colors duration-state-change ease-state-change hover:text-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+          >
+            <span className="material-symbols-outlined text-xl" aria-hidden="true">account_circle</span>
+          </a>
         </div>
 
         <div className="lg:hidden flex items-center gap-xs">
+          {onYachtSearchSubmit && <HeaderYachtSearch onSubmit={onYachtSearchSubmit} />}
           <a
-            href="#booking"
-            aria-label={t('Đặt lịch tư vấn')}
-            className="inline-flex h-10 w-8 items-center justify-center transition-colors duration-state-change ease-state-change hover:text-bronze"
+            href="/login"
+            aria-label={t('Đăng nhập')}
+            className="inline-flex h-10 w-8 items-center justify-center transition-colors duration-state-change ease-state-change hover:text-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
           >
-            <span className="material-symbols-outlined">person</span>
+            <span className="material-symbols-outlined">account_circle</span>
           </a>
           <a
             href="tel:0888622255"
             aria-label={t('Gọi Harmonia')}
-            className="inline-flex h-10 w-8 items-center justify-center transition-colors duration-state-change ease-state-change hover:text-bronze"
+            className="inline-flex h-10 w-8 items-center justify-center transition-colors duration-state-change ease-state-change hover:text-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
           >
             <span className="material-symbols-outlined">call</span>
           </a>
