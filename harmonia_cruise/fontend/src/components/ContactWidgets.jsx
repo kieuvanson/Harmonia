@@ -9,12 +9,12 @@ const socialLinks = [
 
 function SocialIcon({ type }) {
   if (type === 'zalo') {
-    return <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current font-label text-[10px] font-semibold">Zalo</span>;
+    return <span className="social-contact-icon inline-flex h-9 w-9 items-center justify-center rounded-full border border-current font-label text-[10px] font-semibold">Zalo</span>;
   }
 
   if (type === 'facebook') {
     return (
-      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
+      <span className="social-contact-icon inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
         <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
           <path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z" />
         </svg>
@@ -24,7 +24,7 @@ function SocialIcon({ type }) {
 
   if (type === 'tiktok') {
     return (
-      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
+      <span className="social-contact-icon inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
         <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
           <path fill="currentColor" d="M19.6 8.2a6.4 6.4 0 0 1-3.9-1.3v7.3a5.7 5.7 0 1 1-5.7-5.7c.4 0 .8 0 1.2.1v3.2a2.6 2.6 0 1 0 1.4 2.4V2.5h3.1c.2 2 1.8 3.6 3.9 3.8v1.9Z" />
         </svg>
@@ -33,7 +33,7 @@ function SocialIcon({ type }) {
   }
 
   return (
-    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
+    <span className="social-contact-icon inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
         <path fill="currentColor" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.3V8.7l5.7 3.3-5.7 3.3Z" />
       </svg>
@@ -119,7 +119,7 @@ function ContactWidgets({ waitForIntro = false }) {
             aria-label="Kết nối với Harmonia"
             className="social-contact-menu flex flex-col items-center gap-2.5 rounded-full border border-outline-hairline bg-cream-ground p-sm shadow-[0_8px_28px_rgba(34,26,22,0.2)]"
           >
-            {socialLinks.map((link) => (
+            {socialLinks.map((link, index) => (
               <a
                 key={link.label}
                 href={link.href}
@@ -127,7 +127,9 @@ function ContactWidgets({ waitForIntro = false }) {
                 rel="noreferrer"
                 aria-label={`Harmonia trên ${link.label}`}
                 title={link.label}
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105 hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze ${link.surface} ${link.color}`}
+                data-social-network={link.icon}
+                style={{ animationDelay: `${(socialLinks.length - index - 1) * 80}ms` }}
+                className={`social-contact-link inline-flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze ${link.surface} ${link.color}`}
               >
                 <SocialIcon type={link.icon} />
               </a>

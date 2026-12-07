@@ -3,6 +3,7 @@ import cruiseAngle from '../../images/cruise-angle.jpg';
 import cruiseDeck from '../../images/cruise-deck.jpg';
 import cruiseProfile from '../../images/cruise-profile.jpg';
 import cruiseSide from '../../images/cruise-side.jpg';
+import heroVideo from '../../images/2849-163375551_medium.mp4';
 import heroMobileAngle from '../../images/hero-mobile-angle.webp';
 import heroMobileDeck from '../../images/hero-mobile-deck.webp';
 import heroMobileSide from '../../images/hero-mobile-side.webp';
@@ -86,6 +87,13 @@ function HomePage() {
   const [submitted, setSubmitted] = useState(false);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [charterRequest, setCharterRequest] = useState(null);
+  const [isMobileViewport, setIsMobileViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const heroVideoEnabled = !isMobileViewport && !prefersReducedMotion;
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -115,14 +123,32 @@ function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreferences = () => {
+      setIsMobileViewport(mobileQuery.matches);
+      setPrefersReducedMotion(motionQuery.matches);
+    };
+
+    mobileQuery.addEventListener('change', updatePreferences);
+    motionQuery.addEventListener('change', updatePreferences);
+    updatePreferences();
+
+    return () => {
+      mobileQuery.removeEventListener('change', updatePreferences);
+      motionQuery.removeEventListener('change', updatePreferences);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileViewport || prefersReducedMotion) return undefined;
 
     const intervalId = window.setInterval(() => {
       setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
     }, 8000);
 
     return () => window.clearInterval(intervalId);
-  }, []);
+  }, [isMobileViewport, prefersReducedMotion]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -456,10 +482,23 @@ function HomePage() {
         <main className="flex-1 max-md:pt-[72px]">
           <section id="hero" className="home-scroll-section home-hero-section relative flex items-end justify-center overflow-hidden bg-scrim-dark max-md:flex-col max-md:items-stretch">
             <div className="absolute inset-0 max-md:relative max-md:inset-auto max-md:w-full max-md:aspect-square max-md:shrink-0">
+              <video
+                src={heroVideoEnabled ? heroVideo : undefined}
+                poster={cruiseSide}
+                autoPlay={heroVideoEnabled}
+                loop
+                muted
+                playsInline
+                preload={heroVideoEnabled ? 'metadata' : 'none'}
+                aria-hidden="true"
+                tabIndex={-1}
+                onError={(event) => console.error('Unable to load the hero video.', event.currentTarget.error)}
+                className="absolute inset-0 hidden h-full w-full object-cover object-[center_48%] md:block"
+              />
               {heroSlides.map((slide, index) => (
                 <picture
                   key={slide.image}
-                  className={`absolute inset-0 w-full h-full object-cover object-[center_48%] md:object-center transition-opacity duration-[2600ms] ease-in-out ${
+                  className={`absolute inset-0 block h-full w-full object-cover object-[center_48%] md:object-center md:hidden transition-opacity duration-[2600ms] ease-in-out ${
                     index === heroImageIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                 >
