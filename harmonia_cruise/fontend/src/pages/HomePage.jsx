@@ -71,6 +71,13 @@ function renderYachtName(name) {
   );
 }
 
+function getTodayDateInputValue() {
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${today.getFullYear()}-${month}-${day}`;
+}
+
 function HomePage() {
   const logoRef = useRef(null);
   const progressRef = useRef(null);
@@ -78,6 +85,7 @@ function HomePage() {
   const [scrolled, setScrolled] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
+  const [charterRequest, setCharterRequest] = useState(null);
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -383,10 +391,24 @@ function HomePage() {
     event.preventDefault();
     setSubmitted(true);
     event.currentTarget.reset();
+    setCharterRequest(null);
+  }
+
+  function handleHeroBookingSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+
+    setSubmitted(false);
+    setCharterRequest({
+      cabinCount: formData.get('cabinCount'),
+      preferredDate: formData.get('departureDate'),
+      preferredTime: formData.get('preferredTime')
+    });
+    document.querySelector('#booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function handleExploreClick(event) {
-    const section = document.querySelector('#collection');
+    const section = document.querySelector('#ownership');
     if (!section) return;
 
     event.preventDefault();
@@ -398,7 +420,7 @@ function HomePage() {
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       window.scrollTo(0, targetY);
-      window.history.replaceState(null, '', '#collection');
+      window.history.replaceState(null, '', '#ownership');
       return;
     }
 
@@ -415,7 +437,7 @@ function HomePage() {
       }
 
       window.scrollTo(0, targetY);
-      window.history.replaceState(null, '', '#collection');
+      window.history.replaceState(null, '', '#ownership');
     }
 
     scrollAnimationRef.current = window.requestAnimationFrame(animateScroll);
@@ -431,15 +453,14 @@ function HomePage() {
       <div className="home-page min-h-screen flex flex-col bg-cream-ground text-on-cream-ground font-body antialiased selection:bg-champagne selection:text-on-champagne">
         <SiteHeader isHome logoRef={logoRef} scrolled={scrolled} />
 
-        <main className="flex-1">
+        <main className="flex-1 max-md:pt-[72px]">
           <section id="hero" className="home-scroll-section home-hero-section relative flex items-end justify-center overflow-hidden bg-scrim-dark max-md:flex-col max-md:items-stretch">
-            {heroSlides.map((slide, index) => (
-              <React.Fragment key={slide.image}>
+            <div className="absolute inset-0 max-md:relative max-md:inset-auto max-md:w-full max-md:aspect-square max-md:shrink-0">
+              {heroSlides.map((slide, index) => (
                 <picture
+                  key={slide.image}
                   className={`absolute inset-0 w-full h-full object-cover object-[center_48%] md:object-center transition-opacity duration-[2600ms] ease-in-out ${
-                    index === heroImageIndex
-                      ? 'opacity-100 max-md:relative max-md:inset-auto max-md:h-auto'
-                      : 'opacity-0 pointer-events-none max-md:absolute max-md:inset-0 max-md:h-full'
+                    index === heroImageIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
                   }`}
                 >
                   <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
@@ -447,43 +468,92 @@ function HomePage() {
                     src={slide.image}
                     alt={index === heroImageIndex ? slide.alt : ''}
                     aria-hidden={index !== heroImageIndex}
-                    className="w-full h-full object-cover object-[center_48%] md:object-center max-md:h-auto"
+                    className="w-full h-full object-cover object-[center_48%] md:object-center"
                   />
                 </picture>
-              </React.Fragment>
-            ))}
-            <div className="absolute inset-0 bg-gradient-to-t from-scrim-dark/80 via-scrim-dark/25 to-scrim-dark/55 max-md:bg-gradient-to-t max-md:from-scrim-dark/80 max-md:via-scrim-dark/20 max-md:to-transparent" aria-hidden="true" />
-            <div className="relative z-10 max-w-4xl mx-auto px-lg lg:px-3xl pb-3xl pt-section-lg max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:py-lg max-md:px-lg text-center flex flex-col items-center gap-lg">
-              <span className="hidden max-md:block font-label text-label-sm uppercase text-champagne">HARMONIA CRUISE</span>
+              ))}
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-scrim-dark/80 via-scrim-dark/25 to-scrim-dark/55 max-md:hidden" aria-hidden="true" />
+            <div className="relative z-10 w-full max-w-6xl mx-auto px-lg lg:px-3xl pb-3xl pt-section-lg max-md:relative max-md:inset-auto max-md:bottom-auto max-md:bg-cream-ground max-md:px-md max-md:py-lg text-center flex flex-col items-center gap-lg max-md:gap-sm">
               <h1
                 data-component-id="typography-display"
                 data-component-type="typography"
                 data-component-variant="display"
                 data-design-text-token="display-lg"
-                className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-scrim-dark max-md:text-[26px] max-md:leading-[32px] max-md:tracking-[1.2px] text-balance"
+                className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-scrim-dark max-md:text-[26px] max-md:leading-[32px] max-md:tracking-[1.2px] max-md:text-on-cream-ground text-balance"
               >
-                Hành trình của sự lãng mạn
+                Một chuyến đi, theo cách của bạn
               </h1>
               <p
                 data-component-id="typography-body"
                 data-component-type="typography"
                 data-component-variant="body"
                 data-design-text-token="body-lg"
-                className="font-body text-body-lg text-on-scrim-dark/90 max-md:text-[13px] max-md:leading-[20px] max-w-xl text-pretty"
+                className="font-body text-body-lg text-on-scrim-dark/90 max-md:text-[13px] max-md:leading-[20px] max-md:text-sand-text max-w-xl text-pretty"
               >
-                Nghệ thuật du ngoạn riêng tư giữa kỳ quan vịnh di sản, nơi tĩnh lặng gặp gỡ tinh hoa chế tác hàng hải.
+                Chọn cabin, ngày đi và khung giờ mong muốn trên du thuyền Harmonia.
               </p>
-              <a
-                href="#collection"
-                onClick={handleExploreClick}
-                data-component-id="button-secondary"
-                data-component-type="button"
-                data-component-variant="secondary"
-                className="mt-sm inline-flex items-center justify-center border border-on-scrim-dark text-on-scrim-dark max-md:border-on-scrim-dark max-md:text-on-scrim-dark px-2xl py-md max-md:px-xl max-md:py-sm uppercase font-label text-label-lg max-md:text-[11px] max-md:tracking-[2px] transition-colors duration-state-change ease-state-change hover:bg-on-scrim-dark hover:text-scrim-dark max-md:hover:bg-on-scrim-dark max-md:hover:text-scrim-dark focus-visible:outline focus-visible:outline-1 focus-visible:outline-champagne"
+              <form
+                onSubmit={handleHeroBookingSubmit}
+                className="grid w-full max-w-4xl grid-cols-2 gap-1 rounded-lg border border-white/40 bg-[#D6C9B6]/85 p-1 text-left shadow-[0_16px_48px_rgba(20,16,14,0.2)] backdrop-blur-md max-md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_36px] max-md:gap-0 max-md:rounded-xl max-md:border-[#C5A880] max-md:bg-[#EFE9DF] max-md:p-0 max-md:shadow-[0_8px_24px_rgba(20,16,14,0.12)] max-md:backdrop-blur-sm md:grid-cols-[0.8fr_1.1fr_1.1fr_auto]"
               >
-                <span data-design-text-token="label-lg">Khám phá hành trình</span>
-              </a>
+                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-1 max-md:py-0 md:min-h-[52px]">
+                  <span className="hidden font-body text-[11px] leading-4 font-light uppercase tracking-[2px] text-bronze md:block">Số cabin</span>
+                  <span className="font-body text-[9px] leading-3 font-light uppercase tracking-[1px] text-bronze max-md:text-black md:hidden">Cabin</span>
+                  <select
+                    name="cabinCount"
+                    defaultValue="1"
+                    className="w-full min-w-0 border-0 bg-transparent p-0 pr-3 font-body text-body-md text-on-cream-ground focus:ring-0 max-md:text-[11px] max-md:text-black md:pr-lg"
+                  >
+                    {[1, 2, 3, 4, 5].map((count) => (
+                      <option key={count} value={count}>{count} cabin</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-1 max-md:py-0 md:min-h-[52px]">
+                  <span className="hidden font-body text-[11px] leading-4 font-light uppercase tracking-[2px] text-bronze md:block">Ngày khởi hành</span>
+                  <span className="font-body text-[9px] leading-3 font-light uppercase tracking-[1px] text-bronze max-md:text-black md:hidden">Ngày</span>
+                  <input
+                    type="date"
+                    name="departureDate"
+                    min={getTodayDateInputValue()}
+                    required
+                    className="w-full min-w-0 border-0 bg-transparent p-0 font-body text-body-md text-on-cream-ground focus:ring-0 max-md:text-[10px] max-md:text-black"
+                  />
+                </label>
+                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-1 max-md:py-0 md:min-h-[52px]">
+                  <span className="hidden font-body text-[11px] leading-4 font-light uppercase tracking-[2px] text-bronze md:block">Khung giờ mong muốn</span>
+                  <span className="font-body text-[9px] leading-3 font-light uppercase tracking-[1px] text-bronze max-md:text-black md:hidden">Khung giờ</span>
+                  <input
+                    type="text"
+                    name="preferredTime"
+                    required
+                    placeholder="Ví dụ: 09:00 – 13:00"
+                    className="w-full min-w-0 border-0 bg-transparent p-0 font-body text-body-md text-on-cream-ground placeholder:text-black focus:ring-0 max-md:text-[10px] max-md:text-black"
+                  />
+                </label>
+                <button
+                  type="submit"
+                  aria-label="Tìm cabin"
+                  className="flex min-h-[52px] min-w-[36px] items-center justify-center rounded-md bg-cream-ground px-0 text-on-cream-ground transition-colors duration-state-change ease-state-change hover:bg-sand-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-champagne max-md:min-h-[44px] max-md:rounded-r-[11px] max-md:rounded-l-none max-md:border-0 max-md:bg-white max-md:text-black md:min-w-[72px] md:px-md md:min-h-[52px]"
+                >
+                  <span className="material-symbols-outlined text-2xl" aria-hidden="true">search</span>
+                </button>
+              </form>
             </div>
+          </section>
+
+          <section className="relative z-20 flex h-[76px] items-center justify-center border-b border-outline-hairline bg-cream-ground text-on-cream-ground">
+            <a
+              href="#ownership"
+              onClick={handleExploreClick}
+              className="group inline-flex h-full flex-col items-center justify-center gap-0 font-body text-body-md text-sand-text transition-colors duration-state-change ease-state-change hover:text-teak focus-visible:outline focus-visible:outline-1 focus-visible:outline-bronze"
+            >
+              <span>Khám phá du thuyền</span>
+              <span className="material-symbols-outlined text-sm text-bronze transition-transform duration-state-change ease-state-change group-hover:translate-y-1" aria-hidden="true">
+                keyboard_arrow_down
+              </span>
+            </a>
           </section>
 
           <section id="ownership" className="home-scroll-section bg-white text-on-cream-ground">
@@ -498,26 +568,28 @@ function HomePage() {
                   className="absolute inset-0 max-md:aspect-[9/16] max-md:min-h-0"
                 />
               </div>
-              <div data-reveal style={{ transitionDelay: '100ms' }} className="max-md:order-1 px-lg py-section lg:px-3xl lg:py-section-lg flex flex-col justify-center">
-                <div className="w-full flex flex-col gap-xl">
-                  <div className="flex flex-col gap-md">
-                    <span
-                      data-component-id="typography-label"
-                      data-component-type="typography"
-                      data-component-variant="label"
-                      data-design-text-token="label-sm"
-                      className="font-label text-label-sm uppercase text-bronze"
-                    >
-                      SỞ HỮU
-                    </span>
-                    <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-cream-ground text-balance">
-                      Một con tàu, một phong cách sống
-                    </h2>
-                    <p data-design-text-token="body-lg" className="font-body text-body-lg text-sand-text text-pretty">
+              <div className="max-md:contents px-lg py-section lg:px-3xl lg:py-section-lg flex flex-col justify-center">
+                <div className="max-md:contents w-full flex flex-col gap-xl">
+                  <div className="max-md:contents flex flex-col gap-md">
+                    <div data-reveal style={{ transitionDelay: '100ms' }} className="max-md:order-1 max-md:px-lg max-md:pt-section max-md:pb-lg flex flex-col gap-md">
+                      <span
+                        data-component-id="typography-label"
+                        data-component-type="typography"
+                        data-component-variant="label"
+                        data-design-text-token="label-sm"
+                        className="font-label text-label-sm uppercase text-bronze"
+                      >
+                        SỞ HỮU
+                      </span>
+                      <h2 data-design-text-token="headline-lg" className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-cream-ground text-balance">
+                        Một con tàu, một phong cách sống
+                      </h2>
+                    </div>
+                    <p data-reveal data-design-text-token="body-lg" className="max-md:order-3 max-md:px-lg max-md:pt-lg font-body text-body-lg text-sand-text text-pretty">
                       Mỗi chiếc Harmonia được hoàn thiện thủ công theo đơn đặt hàng riêng, mang đến không gian sống biệt lập trên mặt nước cùng dịch vụ quản lý và vận hành trọn gói tại vịnh Hạ Long.
                     </p>
                   </div>
-                  <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" className="w-full">
+                  <div data-reveal data-component-id="table-standard" data-component-type="table" data-component-variant="standard" className="max-md:order-4 max-md:px-lg max-md:pb-section w-full">
                     <table className="w-full border-collapse">
                       <tbody className="divide-y divide-outline-hairline border-y border-outline-hairline">
                         {specifications.map(([label, value]) => (
@@ -624,7 +696,11 @@ function HomePage() {
         </main>
 
         <div className="home-scroll-section home-contact-panel flex flex-col">
-          <BookingSection submitted={submitted} onSubmit={handleBookingSubmit} />
+          <BookingSection
+            submitted={submitted}
+            onSubmit={handleBookingSubmit}
+            bookingRequest={charterRequest}
+          />
           <SiteFooter />
         </div>
       </div>

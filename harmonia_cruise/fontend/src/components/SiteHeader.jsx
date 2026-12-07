@@ -24,17 +24,35 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
   }
 
   return (
-    <header id="site-header" className={headerClassName}>
-      <div className="w-full px-lg lg:pl-[50px] lg:pr-[30px] h-20 flex items-center justify-between gap-lg">
+    <header
+      id="site-header"
+      className={`${headerClassName} max-lg:bg-cream-ground max-lg:text-on-cream-ground max-lg:border-b max-lg:border-outline-hairline`}
+    >
+      <div className="relative w-full px-lg lg:pl-[50px] lg:pr-[30px] h-20 max-lg:h-[72px] flex items-center justify-between gap-lg">
+        <div className="lg:hidden flex items-center">
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+            className="inline-flex items-center justify-center w-10 h-10 transition-colors duration-state-change ease-state-change"
+          >
+            <span className="material-symbols-outlined">{menuOpen ? 'close' : 'menu'}</span>
+          </button>
+        </div>
+
         <a
           ref={logoRef}
           href={isHome ? '#hero' : '/'}
-          className="shrink-0"
+          className="shrink-0 max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2"
         >
           <img
             src={harmoniaLogo}
             alt="Harmonia"
-            className={`site-header-logo${isHome && !scrolled ? ' site-header-logo--light' : ''}`}
+            className={`site-header-logo max-lg:w-[64px] max-lg:h-[48px]${isHome && !scrolled ? ' site-header-logo--light' : ''}`}
           />
         </a>
 
@@ -50,19 +68,21 @@ function SiteHeader({ isHome = false, logoRef, scrolled = true }) {
           ))}
         </nav>
 
-        <div className="lg:hidden flex items-center">
-          <button
-            data-component-id="button-icon"
-            data-component-type="button"
-            data-component-variant="icon"
-            type="button"
-            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex items-center justify-center w-10 h-10 transition-colors duration-state-change ease-state-change"
+        <div className="lg:hidden flex items-center gap-md">
+          <a
+            href="#booking"
+            aria-label="Đặt lịch tư vấn"
+            className="inline-flex h-10 w-8 items-center justify-center transition-colors duration-state-change ease-state-change hover:text-bronze"
           >
-            <span className="material-symbols-outlined">{menuOpen ? 'close' : 'menu'}</span>
-          </button>
+            <span className="material-symbols-outlined">person</span>
+          </a>
+          <a
+            href="tel:0888622255"
+            aria-label="Gọi Harmonia"
+            className="inline-flex h-10 w-8 items-center justify-center transition-colors duration-state-change ease-state-change hover:text-bronze"
+          >
+            <span className="material-symbols-outlined">call</span>
+          </a>
         </div>
       </div>
 

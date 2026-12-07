@@ -1,4 +1,8 @@
-function BookingSection({ onSubmit, submitted, compact = false }) {
+function BookingSection({ onSubmit, submitted, compact = false, bookingRequest = null }) {
+  const requestNote = bookingRequest
+    ? `${bookingRequest.cabinCount} cabin · Khung giờ mong muốn: ${bookingRequest.preferredTime}`
+    : '';
+
   return (
     <section
       id="booking"
@@ -13,11 +17,12 @@ function BookingSection({ onSubmit, submitted, compact = false }) {
             Kết nối cùng cố vấn riêng
           </h2>
           <p data-design-text-token="body-md" className="font-body text-body-md text-sand-text">
-            Quý khách vui lòng để lại thông tin để đội ngũ Harmonia liên hệ sắp xếp buổi trải nghiệm tàu hoặc lịch trình riêng.
+            Đội ngũ Harmonia sẽ liên hệ xác nhận tình trạng cabin và khung giờ phù hợp với yêu cầu của quý khách.
           </p>
         </div>
 
         <form
+          key={bookingRequest ? `${bookingRequest.cabinCount}-${bookingRequest.preferredDate}-${bookingRequest.preferredTime}` : 'default'}
           data-reveal
           style={{ transitionDelay: '100ms' }}
           onSubmit={onSubmit}
@@ -47,13 +52,13 @@ function BookingSection({ onSubmit, submitted, compact = false }) {
             </label>
             <label data-component-id="input-field-date" data-component-type="input-field" data-component-variant="text" className="flex flex-col gap-xs">
               <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Ngày dự kiến</span>
-              <input type="date" name="preferredDate" className="w-full bg-transparent border-0 border-b border-outline-hairline px-0 py-sm font-body text-body-md text-on-cream-ground focus:border-bronze focus:ring-0 transition-colors duration-state-change ease-state-change" />
+              <input type="date" name="preferredDate" defaultValue={bookingRequest?.preferredDate ?? ''} className="w-full bg-transparent border-0 border-b border-outline-hairline px-0 py-sm font-body text-body-md text-on-cream-ground focus:border-bronze focus:ring-0 transition-colors duration-state-change ease-state-change" />
             </label>
           </div>
 
           <label data-component-id="input-field-notes" data-component-type="input-field" data-component-variant="text" className="flex flex-col gap-xs">
             <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Ghi chú</span>
-            <input type="text" name="notes" placeholder="Số lượng khách hoặc yêu cầu riêng về hành trình" className="w-full bg-transparent border-0 border-b border-outline-hairline px-0 py-sm font-body text-body-md text-on-cream-ground placeholder-sand-text/60 focus:border-bronze focus:ring-0 transition-colors duration-state-change ease-state-change" />
+            <input type="text" name="notes" defaultValue={requestNote} placeholder="Số lượng khách hoặc yêu cầu riêng về hành trình" className="w-full bg-transparent border-0 border-b border-outline-hairline px-0 py-sm font-body text-body-md text-on-cream-ground placeholder-sand-text/60 focus:border-bronze focus:ring-0 transition-colors duration-state-change ease-state-change" />
           </label>
 
           <div className={`flex flex-col items-center gap-md ${compact ? 'pt-sm' : 'pt-md'}`}>

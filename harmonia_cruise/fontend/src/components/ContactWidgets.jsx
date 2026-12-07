@@ -1,37 +1,43 @@
 import { useEffect, useState } from 'react';
 
 const socialLinks = [
-  { label: 'Facebook', href: 'https://www.facebook.com/DuLichHaLong.DuThuyen', icon: 'facebook' },
-  { label: 'Zalo', href: 'https://zalo.me/0888622255', icon: 'zalo' },
-  { label: 'TikTok', href: 'https://www.tiktok.com/@huonganhtourist', icon: 'tiktok' },
-  { label: 'YouTube', href: 'https://www.youtube.com/@huonganhtourist2346/videos', icon: 'youtube' }
+  { label: 'Facebook', href: 'https://www.facebook.com/DuLichHaLong.DuThuyen', icon: 'facebook', surface: 'bg-[rgba(24,119,242,0.1)]', color: 'text-[#1877F2]' },
+  { label: 'Zalo', href: 'https://zalo.me/0888622255', icon: 'zalo', surface: 'bg-[rgba(0,104,255,0.1)]', color: 'text-[#0068FF]' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@huonganhtourist', icon: 'tiktok', surface: 'bg-[rgba(17,24,39,0.08)]', color: 'text-[#344054]' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@huonganhtourist2346/videos', icon: 'youtube', surface: 'bg-[rgba(230,33,23,0.1)]', color: 'text-[#E62117]' }
 ];
 
 function SocialIcon({ type }) {
   if (type === 'zalo') {
-    return <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-current font-label text-[9px] font-semibold">Zalo</span>;
+    return <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current font-label text-[10px] font-semibold">Zalo</span>;
   }
 
   if (type === 'facebook') {
     return (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-        <path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z" />
-      </svg>
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+          <path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z" />
+        </svg>
+      </span>
     );
   }
 
   if (type === 'tiktok') {
     return (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-        <path fill="currentColor" d="M19.6 8.2a6.4 6.4 0 0 1-3.9-1.3v7.3a5.7 5.7 0 1 1-5.7-5.7c.4 0 .8 0 1.2.1v3.2a2.6 2.6 0 1 0 1.4 2.4V2.5h3.1c.2 2 1.8 3.6 3.9 3.8v1.9Z" />
-      </svg>
+      <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+          <path fill="currentColor" d="M19.6 8.2a6.4 6.4 0 0 1-3.9-1.3v7.3a5.7 5.7 0 1 1-5.7-5.7c.4 0 .8 0 1.2.1v3.2a2.6 2.6 0 1 0 1.4 2.4V2.5h3.1c.2 2 1.8 3.6 3.9 3.8v1.9Z" />
+        </svg>
+      </span>
     );
   }
 
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-      <path fill="currentColor" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.3V8.7l5.7 3.3-5.7 3.3Z" />
-    </svg>
+    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-current">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+        <path fill="currentColor" d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.7 12 4.7 12 4.7s-5.9 0-7.6.5a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.5 7.6.5 7.6.5s5.9 0 7.6-.5a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8ZM10 15.3V8.7l5.7 3.3-5.7 3.3Z" />
+      </svg>
+    </span>
   );
 }
 
@@ -98,12 +104,20 @@ function ContactWidgets({ waitForIntro = false }) {
 
   return (
     <>
-      <div className="contact-widget-enter contact-widget-enter--social fixed bottom-lg left-lg z-[70] flex flex-col items-center gap-sm">
+      <div
+        className="contact-widget-enter contact-widget-enter--social fixed bottom-lg left-lg z-[70] flex flex-col items-center gap-sm"
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') setSocialsOpen(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') setSocialsOpen(false);
+        }}
+      >
         {socialsOpen && (
           <nav
             id="social-contact-links"
             aria-label="Kết nối với Harmonia"
-            className="flex flex-col items-center gap-sm rounded-full border border-outline-hairline bg-cream-ground p-sm shadow-[0_8px_28px_rgba(34,26,22,0.2)]"
+            className="social-contact-menu flex flex-col items-center gap-2.5 rounded-full border border-outline-hairline bg-cream-ground p-sm shadow-[0_8px_28px_rgba(34,26,22,0.2)]"
           >
             {socialLinks.map((link) => (
               <a
@@ -113,7 +127,7 @@ function ContactWidgets({ waitForIntro = false }) {
                 rel="noreferrer"
                 aria-label={`Harmonia trên ${link.label}`}
                 title={link.label}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full text-teak transition-colors hover:bg-sand-surface hover:text-bronze focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+                className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105 hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze ${link.surface} ${link.color}`}
               >
                 <SocialIcon type={link.icon} />
               </a>
@@ -126,9 +140,9 @@ function ContactWidgets({ waitForIntro = false }) {
           aria-expanded={socialsOpen}
           aria-controls="social-contact-links"
           onClick={() => setSocialsOpen((open) => !open)}
-          className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-champagne/60 bg-teak text-on-teak shadow-[0_8px_28px_rgba(34,26,22,0.24)] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
+          className="social-contact-toggle relative isolate inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/50 text-white transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B70]"
         >
-          <span className="material-symbols-outlined text-2xl" aria-hidden="true">
+          <span className="material-symbols-outlined relative z-10 text-2xl" aria-hidden="true">
             {socialsOpen ? 'close' : 'more_horiz'}
           </span>
         </button>
