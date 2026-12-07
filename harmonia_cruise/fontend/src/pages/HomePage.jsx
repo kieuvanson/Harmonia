@@ -496,7 +496,7 @@ function HomePage() {
                 onSubmit={handleHeroBookingSubmit}
                 className="grid w-full max-w-4xl grid-cols-2 gap-1 rounded-lg border border-white/40 bg-[#D6C9B6]/85 p-1 text-left shadow-[0_16px_48px_rgba(20,16,14,0.2)] backdrop-blur-md max-md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_36px] max-md:gap-0 max-md:rounded-xl max-md:border-[#C5A880] max-md:bg-[#EFE9DF] max-md:p-0 max-md:shadow-[0_8px_24px_rgba(20,16,14,0.12)] max-md:backdrop-blur-sm md:grid-cols-[0.8fr_1.1fr_1.1fr_auto]"
               >
-                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-1 max-md:py-0 md:min-h-[52px]">
+                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-2 max-md:py-0 md:min-h-[52px]">
                   <span className="hidden font-body text-[11px] leading-4 font-light uppercase tracking-[2px] text-bronze md:block">Số cabin</span>
                   <span className="font-body text-[9px] leading-3 font-light uppercase tracking-[1px] text-bronze max-md:text-black md:hidden">Cabin</span>
                   <select
@@ -509,7 +509,7 @@ function HomePage() {
                     ))}
                   </select>
                 </label>
-                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-1 max-md:py-0 md:min-h-[52px]">
+                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-2 max-md:py-0 md:min-h-[52px]">
                   <span className="hidden font-body text-[11px] leading-4 font-light uppercase tracking-[2px] text-bronze md:block">Ngày khởi hành</span>
                   <span className="font-body text-[9px] leading-3 font-light uppercase tracking-[1px] text-bronze max-md:text-black md:hidden">Ngày</span>
                   <input
@@ -520,7 +520,7 @@ function HomePage() {
                     className="w-full min-w-0 border-0 bg-transparent p-0 font-body text-body-md text-on-cream-ground focus:ring-0 max-md:text-[10px] max-md:text-black"
                   />
                 </label>
-                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-1 max-md:py-0 md:min-h-[52px]">
+                <label className="flex min-h-[52px] min-w-0 flex-col justify-center gap-xs rounded-md bg-cream-ground px-md py-1 text-on-cream-ground max-md:min-h-[44px] max-md:rounded-none max-md:border-r max-md:border-outline-hairline max-md:bg-transparent max-md:px-2 max-md:py-0 md:min-h-[52px]">
                   <span className="hidden font-body text-[11px] leading-4 font-light uppercase tracking-[2px] text-bronze md:block">Khung giờ mong muốn</span>
                   <span className="font-body text-[9px] leading-3 font-light uppercase tracking-[1px] text-bronze max-md:text-black md:hidden">Khung giờ</span>
                   <input

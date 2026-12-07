@@ -188,8 +188,8 @@ html.home-scroll-enabled.home-scroll-animating {
 }
 
 .social-contact-toggle {
-  background: linear-gradient(145deg, #38939A, #22777D);
-  box-shadow: 0 6px 20px rgba(34, 119, 125, 0.24);
+  background: #fff;
+  box-shadow: 0 6px 20px rgba(17, 24, 39, 0.14);
   transition: filter 250ms ease;
 }
 
@@ -197,7 +197,7 @@ html.home-scroll-enabled.home-scroll-animating {
   content: '';
   position: absolute;
   inset: -3px;
-  border: 1px solid rgba(56, 147, 154, 0.4);
+  border: 1px solid rgba(17, 24, 39, 0.16);
   border-radius: inherit;
   pointer-events: none;
   animation: socialContactHalo 3.2s ease-out infinite;
@@ -209,7 +209,7 @@ html.home-scroll-enabled.home-scroll-animating {
 }
 
 .social-contact-toggle:hover {
-  filter: brightness(1.06);
+  filter: brightness(0.97);
 }
 
 .social-contact-menu {

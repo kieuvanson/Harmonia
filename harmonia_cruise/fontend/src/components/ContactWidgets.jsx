@@ -142,7 +142,7 @@ function ContactWidgets({ waitForIntro = false }) {
           aria-expanded={socialsOpen}
           aria-controls="social-contact-links"
           onClick={() => setSocialsOpen((open) => !open)}
-          className="social-contact-toggle relative isolate inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/50 text-white transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B70]"
+          className="social-contact-toggle relative isolate inline-flex h-14 w-14 items-center justify-center rounded-full border border-[#A3A3A3] text-[#1F2937] transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#176B70]"
         >
           <span className="material-symbols-outlined relative z-10 text-2xl" aria-hidden="true">
             {socialsOpen ? 'close' : 'more_horiz'}
