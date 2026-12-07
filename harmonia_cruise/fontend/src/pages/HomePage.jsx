@@ -12,24 +12,6 @@ import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import { charterSteps, specifications, yachts } from '../data/homePageData.js';
 
-const heroSlides = [
-  {
-    image: cruiseSide,
-    mobileImage: heroMobileSide,
-    alt: 'Du thuyền Harmonia màu trắng đang chạy giữa vịnh đá vôi Hạ Long ban ngày'
-  },
-  {
-    image: cruiseAngle,
-    mobileImage: heroMobileAngle,
-    alt: 'Du thuyền Harmonia nhìn chéo từ phía trước'
-  },
-  {
-    image: cruiseDeck,
-    mobileImage: heroMobileDeck,
-    alt: 'Toàn cảnh boong tàu Harmonia nhìn từ trên cao'
-  }
-];
-
 const demoImages = [cruiseProfile, cruiseSide, cruiseAngle, cruiseDeck];
 
 function getAlternateImage(image) {
@@ -85,15 +67,11 @@ function HomePage() {
   const scrollAnimationRef = useRef(0);
   const [scrolled, setScrolled] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [heroImageIndex, setHeroImageIndex] = useState(0);
   const [charterRequest, setCharterRequest] = useState(null);
-  const [isMobileViewport, setIsMobileViewport] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
-  );
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
-  const heroVideoEnabled = !isMobileViewport && !prefersReducedMotion;
+  const heroVideoEnabled = !prefersReducedMotion;
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -123,32 +101,16 @@ function HomePage() {
   }, []);
 
   useEffect(() => {
-    const mobileQuery = window.matchMedia('(max-width: 767px)');
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreferences = () => {
-      setIsMobileViewport(mobileQuery.matches);
-      setPrefersReducedMotion(motionQuery.matches);
-    };
+    const updatePreference = () => setPrefersReducedMotion(motionQuery.matches);
 
-    mobileQuery.addEventListener('change', updatePreferences);
-    motionQuery.addEventListener('change', updatePreferences);
-    updatePreferences();
+    motionQuery.addEventListener('change', updatePreference);
+    updatePreference();
 
     return () => {
-      mobileQuery.removeEventListener('change', updatePreferences);
-      motionQuery.removeEventListener('change', updatePreferences);
+      motionQuery.removeEventListener('change', updatePreference);
     };
   }, []);
-
-  useEffect(() => {
-    if (!isMobileViewport || prefersReducedMotion) return undefined;
-
-    const intervalId = window.setInterval(() => {
-      setHeroImageIndex((currentIndex) => (currentIndex + 1) % heroSlides.length);
-    }, 8000);
-
-    return () => window.clearInterval(intervalId);
-  }, [isMobileViewport, prefersReducedMotion]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -493,24 +455,22 @@ function HomePage() {
                 aria-hidden="true"
                 tabIndex={-1}
                 onError={(event) => console.error('Unable to load the hero video.', event.currentTarget.error)}
-                className="absolute inset-0 hidden h-full w-full object-cover object-[center_48%] md:block"
+                className={`absolute inset-0 h-full w-full object-cover object-[center_48%] ${
+                  heroVideoEnabled ? 'block' : 'max-md:hidden'
+                }`}
               />
-              {heroSlides.map((slide, index) => (
+              {!heroVideoEnabled && (
                 <picture
-                  key={slide.image}
-                  className={`absolute inset-0 block h-full w-full object-cover object-[center_48%] md:object-center md:hidden transition-opacity duration-[2600ms] ease-in-out ${
-                    index === heroImageIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                  }`}
+                  className="absolute inset-0 block h-full w-full md:hidden"
                 >
-                  <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+                  <source media="(max-width: 767px)" srcSet={heroMobileSide} />
                   <img
-                    src={slide.image}
-                    alt={index === heroImageIndex ? slide.alt : ''}
-                    aria-hidden={index !== heroImageIndex}
-                    className="w-full h-full object-cover object-[center_48%] md:object-center"
+                    src={cruiseSide}
+                    alt="Du thuyền Harmonia màu trắng đang chạy giữa vịnh đá vôi Hạ Long ban ngày"
+                    className="h-full w-full object-cover object-[center_48%] md:object-center"
                   />
                 </picture>
-              ))}
+              )}
             </div>
             <div className="absolute inset-0 bg-gradient-to-t from-scrim-dark/80 via-scrim-dark/25 to-scrim-dark/55 max-md:hidden" aria-hidden="true" />
             <div className="relative z-10 w-full max-w-6xl mx-auto px-lg lg:px-3xl pb-3xl pt-section-lg max-md:relative max-md:inset-auto max-md:bottom-auto max-md:bg-cream-ground max-md:px-md max-md:py-lg text-center flex flex-col items-center gap-lg max-md:gap-sm">
