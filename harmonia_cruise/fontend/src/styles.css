@@ -27,18 +27,6 @@
   }
 }
 
-.legacy-page {
-  font-family: 'Montserrat', sans-serif;
-}
-
-.legacy-page :where(.font-body, .font-label) {
-  font-family: 'Montserrat', sans-serif;
-}
-
-.legacy-page :where(h1, h2, h3, h4, .font-display, .font-headline, .font-title) {
-  font-family: 'Cormorant Garamond', sans-serif;
-}
-
 .font-numeral,
 .tabular-nums {
   font-family: 'Montserrat', sans-serif;
@@ -106,20 +94,6 @@ html.home-scroll-enabled.home-scroll-animating {
   object-fit: contain;
 }
 
-@keyframes luxuryKenBurns {
-  0% {
-    transform: scale(1.1) translate3d(0, 0, 0);
-  }
-
-  100% {
-    transform: scale(1.14) translate3d(-0.8%, -0.4%, 0);
-  }
-}
-
-.hero-ken-burns {
-  animation: luxuryKenBurns 24s ease-in-out infinite alternate;
-}
-
 .luxury-reveal {
   transition:
     opacity 1050ms cubic-bezier(0.22, 0.61, 0.36, 1),
@@ -134,12 +108,6 @@ html.home-scroll-enabled.home-scroll-animating {
 .luxury-reveal.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-}
-
-#detail-main-img {
-  transition:
-    opacity 350ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes galleryImageReveal {
@@ -315,13 +283,11 @@ html.home-scroll-enabled.home-scroll-animating {
   animation-delay: 100ms;
 }
 
-nav a:not([data-component-id]):not(.social-contact-link),
-.site-header-cart-icon {
+nav a:not([data-component-id]):not(.social-contact-link) {
   position: relative;
 }
 
-nav a:not([data-component-id]):not(.social-contact-link)::after,
-.site-header-cart-icon::after {
+nav a:not([data-component-id]):not(.social-contact-link)::after {
   content: '';
   position: absolute;
   left: 0;
@@ -334,14 +300,7 @@ nav a:not([data-component-id]):not(.social-contact-link)::after,
   transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
- .site-header-cart-icon::after {
-  left: 8px;
-  bottom: 5px;
-  width: 24px;
-}
-
-nav a:not([data-component-id]):not(.social-contact-link):hover::after,
-.site-header-cart-icon:hover::after {
+nav a:not([data-component-id]):not(.social-contact-link):hover::after {
   transform: scaleX(1);
 }
 
@@ -349,11 +308,6 @@ nav a:not([data-component-id]):not(.social-contact-link):hover::after,
   html.home-scroll-enabled {
     scroll-behavior: auto;
     scroll-snap-type: none;
-  }
-
-  .hero-ken-burns {
-    animation: none;
-    transform: scale(1.1);
   }
 
   .home-hero-section picture img {

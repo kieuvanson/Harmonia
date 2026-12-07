@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../i18n/useLanguage.js';
 
 const socialLinks = [
   { label: 'Facebook', href: 'https://www.facebook.com/DuLichHaLong.DuThuyen', icon: 'facebook', surface: 'bg-[rgba(24,119,242,0.1)]', color: 'text-[#1877F2]' },
@@ -44,13 +45,13 @@ function SocialIcon({ type }) {
 function getDemoReply(message) {
   const query = message.toLocaleLowerCase('vi');
 
-  if (query.includes('giá') || query.includes('chi phí')) {
+  if (query.includes('giá') || query.includes('chi phí') || query.includes('price') || query.includes('cost')) {
     return 'Chi phí tùy theo mẫu du thuyền, thời gian và lịch trình. Quý khách vui lòng gọi hotline để được cố vấn báo giá cụ thể.';
   }
-  if (query.includes('thuê') || query.includes('lịch trình')) {
+  if (query.includes('thuê') || query.includes('lịch trình') || query.includes('charter') || query.includes('itinerary')) {
     return 'Harmonia có thể tư vấn lịch trình riêng theo nhu cầu. Quý khách có thể gọi hotline để trao đổi trực tiếp với cố vấn.';
   }
-  if (query.includes('mua') || query.includes('sở hữu')) {
+  if (query.includes('mua') || query.includes('sở hữu') || query.includes('purchase') || query.includes('ownership')) {
     return 'Cảm ơn quý khách quan tâm đến việc sở hữu du thuyền. Vui lòng gọi hotline để được tư vấn chi tiết về các mẫu tàu.';
   }
 
@@ -58,6 +59,7 @@ function getDemoReply(message) {
 }
 
 function ContactWidgets({ waitForIntro = false }) {
+  const { t } = useLanguage();
   const [socialsOpen, setSocialsOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [messageDraft, setMessageDraft] = useState('');
@@ -65,7 +67,8 @@ function ContactWidgets({ waitForIntro = false }) {
   const [messages, setMessages] = useState([
     {
       sender: 'assistant',
-      text: 'Xin chào, Harmonia có thể hỗ trợ quý khách chọn du thuyền và thiết kế hải trình riêng.'
+      text: 'Xin chào, Harmonia có thể hỗ trợ quý khách chọn du thuyền và thiết kế hải trình riêng.',
+      translated: true
     }
   ]);
 
@@ -96,8 +99,8 @@ function ContactWidgets({ waitForIntro = false }) {
 
     setMessages((currentMessages) => [
       ...currentMessages,
-      { sender: 'visitor', text },
-      { sender: 'assistant', text: getDemoReply(text) }
+      { sender: 'visitor', text, translated: false },
+      { sender: 'assistant', text: getDemoReply(text), translated: true }
     ]);
     setMessageDraft('');
   }
@@ -116,7 +119,7 @@ function ContactWidgets({ waitForIntro = false }) {
         {socialsOpen && (
           <nav
             id="social-contact-links"
-            aria-label="Kết nối với Harmonia"
+            aria-label={t('Kết nối với Harmonia')}
             className="social-contact-menu flex flex-col items-center gap-2.5 rounded-full border border-outline-hairline bg-cream-ground p-sm shadow-[0_8px_28px_rgba(34,26,22,0.2)]"
           >
             {socialLinks.map((link, index) => (
@@ -125,7 +128,7 @@ function ContactWidgets({ waitForIntro = false }) {
                 href={link.href}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Harmonia trên ${link.label}`}
+                aria-label={`${t('Harmonia trên')} ${link.label}`}
                 title={link.label}
                 data-social-network={link.icon}
                 style={{ animationDelay: `${(socialLinks.length - index - 1) * 80}ms` }}
@@ -138,7 +141,7 @@ function ContactWidgets({ waitForIntro = false }) {
         )}
         <button
           type="button"
-          aria-label={socialsOpen ? 'Đóng liên hệ mạng xã hội' : 'Mở liên hệ mạng xã hội'}
+          aria-label={t(socialsOpen ? 'Đóng liên hệ mạng xã hội' : 'Mở liên hệ mạng xã hội')}
           aria-expanded={socialsOpen}
           aria-controls="social-contact-links"
           onClick={() => setSocialsOpen((open) => !open)}
@@ -153,7 +156,7 @@ function ContactWidgets({ waitForIntro = false }) {
       <aside className="contact-widget-enter contact-widget-enter--chat fixed bottom-lg right-lg z-[70] flex flex-col items-end gap-md">
         <section
           role="dialog"
-          aria-label="Liên hệ với Harmonia Cruise"
+          aria-label={t('Liên hệ với Harmonia Cruise')}
           aria-hidden={!chatOpen}
           inert={!chatOpen}
           className={`w-[min(360px,calc(100vw-32px))] origin-bottom-right overflow-hidden border border-outline-hairline bg-cream-ground shadow-[0_12px_40px_rgba(34,26,22,0.24)] transition-all duration-300 ease-out motion-reduce:transition-none ${
@@ -165,11 +168,11 @@ function ContactWidgets({ waitForIntro = false }) {
             <div className="flex items-center justify-between border-b border-outline-hairline bg-white px-lg py-md text-on-cream-ground">
               <div>
                 <p className="font-label text-label-sm uppercase">Harmonia Cruise</p>
-                <p className="mt-xs font-body text-[11px] text-sand-text">Trợ lý Harmonia · Bản demo</p>
+                <p className="mt-xs font-body text-[11px] text-sand-text">{t('Trợ lý Harmonia · Bản demo')}</p>
               </div>
               <button
                 type="button"
-                aria-label="Đóng hộp liên hệ"
+                aria-label={t('Đóng hộp liên hệ')}
                 onClick={() => setChatOpen(false)}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-sand-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze"
               >
@@ -178,7 +181,7 @@ function ContactWidgets({ waitForIntro = false }) {
             </div>
             <div className="flex flex-col gap-md p-md sm:p-lg">
               <p className="font-body text-[11px] leading-relaxed text-sand-text">
-                Bản demo: tin nhắn chưa được chuyển tới nhân viên.
+                {t('Bản demo: tin nhắn chưa được chuyển tới nhân viên.')}
               </p>
               <div className="flex max-h-60 flex-col gap-md overflow-y-auto pr-xs" aria-live="polite" aria-relevant="additions">
                 {messages.map((message, index) => (
@@ -189,7 +192,7 @@ function ContactWidgets({ waitForIntro = false }) {
                         : 'border-outline-hairline bg-white text-on-cream-ground'
                     }`}
                     >
-                      {message.text}
+                      {message.translated ? t(message.text) : message.text}
                     </p>
                   </div>
                 ))}
@@ -199,14 +202,14 @@ function ContactWidgets({ waitForIntro = false }) {
                   type="text"
                   value={messageDraft}
                   onChange={(event) => setMessageDraft(event.target.value)}
-                  aria-label="Nhập tin nhắn"
-                  placeholder="Nhập tin nhắn..."
+                  aria-label={t('Nhập tin nhắn')}
+                  placeholder={t('Nhập tin nhắn...')}
                   className="min-w-0 flex-1 border border-outline-hairline bg-white px-md py-sm font-body text-body-md text-on-cream-ground placeholder-sand-text/60 focus:border-bronze focus:ring-0"
                 />
                 <button
                   type="submit"
                   disabled={!messageDraft.trim()}
-                  aria-label="Gửi tin nhắn"
+                  aria-label={t('Gửi tin nhắn')}
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-outline-hairline bg-champagne text-on-champagne transition-colors hover:bg-[#D8C09A] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   <span className="material-symbols-outlined" aria-hidden="true">send</span>
@@ -225,7 +228,7 @@ function ContactWidgets({ waitForIntro = false }) {
                   onClick={() => setChatOpen(false)}
                   className="font-label text-label-sm uppercase text-sand-text hover:text-on-cream-ground"
                 >
-                  Đặt tư vấn
+                  {t('Đặt tư vấn')}
                 </a>
               </div>
             </div>
@@ -233,7 +236,7 @@ function ContactWidgets({ waitForIntro = false }) {
         <button
           type="button"
           aria-expanded={chatOpen}
-          aria-label={chatOpen ? 'Đóng hộp liên hệ' : 'Liên hệ với chúng tôi'}
+          aria-label={t(chatOpen ? 'Đóng hộp liên hệ' : 'Liên hệ với chúng tôi')}
           onClick={() => setChatOpen((open) => !open)}
           className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-outline-hairline bg-cream-ground text-on-cream-ground shadow-[0_8px_28px_rgba(34,26,22,0.2)] transition-transform duration-300 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-bronze motion-reduce:transition-none"
         >

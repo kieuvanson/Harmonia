@@ -1,6 +1,8 @@
 import harmoniaLogo from '../../images/harmonia-logo-teak.png';
+import { useLanguage } from '../i18n/useLanguage.js';
 
 function SiteFooter({ isHome = true }) {
+  const { t } = useLanguage();
   const getHref = (href) => (isHome ? href : `/${href}`);
 
   return (
@@ -8,37 +10,37 @@ function SiteFooter({ isHome = true }) {
       <div className="max-w-7xl mx-auto px-lg lg:px-3xl grid grid-cols-1 md:grid-cols-4 gap-2xl">
         <div data-reveal className="flex flex-col gap-sm">
           <img src={harmoniaLogo} alt="Harmonia" className="site-footer-logo" />
-          <p data-design-text-token="body-md" className="font-body text-body-md text-on-cream-ground">Công ty TNHH Hương Anh Cruises</p>
-          <p data-design-text-token="body-md" className="font-body text-body-md text-sand-text">Tổ 10B, khu 4A, phường Bãi Cháy, tỉnh Quảng Ninh</p>
+          <p data-design-text-token="body-md" className="font-body text-body-md text-on-cream-ground">{t('Công ty TNHH Hương Anh Cruises')}</p>
+          <p data-design-text-token="body-md" className="font-body text-body-md text-sand-text">{t('Tổ 10B, khu 4A, phường Bãi Cháy, tỉnh Quảng Ninh')}</p>
         </div>
 
         <div data-reveal style={{ transitionDelay: '80ms' }} className="flex flex-col gap-md">
-          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Khám phá</span>
+          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('Khám phá')}</span>
           <ul className="flex flex-col gap-sm">
-            <li><a href={getHref('#ownership')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Sở hữu du thuyền</span></a></li>
-            <li><a href={getHref('#collection')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Bộ sưu tập</span></a></li>
-            <li><a href={getHref('#interior')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Nội thất chế tác</span></a></li>
+            <li><a href={getHref('#ownership')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">{t('Sở hữu du thuyền')}</span></a></li>
+            <li><a href={getHref('#collection')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">{t('Bộ sưu tập')}</span></a></li>
+            <li><a href={getHref('#interior')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">{t('Nội thất chế tác')}</span></a></li>
           </ul>
         </div>
 
         <div data-reveal style={{ transitionDelay: '160ms' }} className="flex flex-col gap-md">
-          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Dịch vụ</span>
+          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('Dịch vụ')}</span>
           <ul className="flex flex-col gap-sm">
-            <li><a href={getHref('#charter')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Thuê tàu riêng</span></a></li>
-            <li><a href={getHref('#booking')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Tư vấn đầu tư</span></a></li>
-            <li><a href={getHref('#booking')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">Quản lý vận hành</span></a></li>
+            <li><a href={getHref('#charter')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">{t('Thuê tàu riêng')}</span></a></li>
+            <li><a href={getHref('#booking')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">{t('Tư vấn đầu tư')}</span></a></li>
+            <li><a href={getHref('#booking')} className="font-body text-body-md text-sand-text hover:text-on-cream-ground transition-colors duration-state-change ease-state-change"><span data-design-text-token="body-md">{t('Quản lý vận hành')}</span></a></li>
           </ul>
         </div>
 
         <div data-reveal style={{ transitionDelay: '240ms' }} className="flex flex-col gap-md">
-          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">Liên hệ</span>
+          <span data-design-text-token="label-sm" className="font-label text-label-sm uppercase text-bronze">{t('Liên hệ')}</span>
           <ul className="flex flex-col gap-sm">
             <li>
               <a href="tel:0888622255" className="font-body text-body-md text-on-cream-ground tabular-nums hover:text-teak transition-colors duration-state-change ease-state-change">
-                <span data-design-text-token="body-md">Hotline: 0888.62.2255</span>
+                <span data-design-text-token="body-md">{t('Hotline')}: 0888.62.2255</span>
               </a>
             </li>
-            <li><span data-design-text-token="body-md" className="font-body text-body-md text-sand-text">Bãi Cháy, Hạ Long, Quảng Ninh</span></li>
+            <li><span data-design-text-token="body-md" className="font-body text-body-md text-sand-text">{t('Bãi Cháy, Hạ Long, Quảng Ninh')}</span></li>
           </ul>
         </div>
       </div>
